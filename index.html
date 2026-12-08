@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PÁRTELO · Spritz con cava</title>
+  <meta name="description" content="PÁRTELO: el spritz de dos sabores hecho con cava para partir con tus amigos.">
+
+  <!-- Fuentes de Google: Archivo (titulares), Inter (texto) y Permanent Marker (rotulador) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+
+  <!-- Three.js: la librería que dibuja el 3D -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <!-- Etiquetas de cada sabor (imágenes) -->
+  <script src="etiquetas.js"></script>
+</head>
+<body>
+
+  <!-- MENÚ -->
+  <header class="menu">
+    <a href="#" class="logo">PÁRTE<span>LO</span></a>
+    <nav>
+      <a href="#concepto">Concepto</a>
+      <a href="#sabores">Sabores</a>
+      <a href="#packaging">Packaging</a>
+      <a href="#formatos">Formatos</a>
+    </nav>
+  </header>
+
+  <!-- PORTADA: botellín en 3D -->
+  <section class="hero" style="padding:0">
+    <div class="titulo-gigante" aria-hidden="true">PÁRTE<span>LO</span></div>
+
+    <!-- Aquí Three.js mete el lienzo 3D -->
+    <div id="escena" aria-label="Botellín de PÁRTELO en 3D. Arrastra para girarlo."></div>
+
+    <!-- Botones de sabor: se crean desde la lista SABORES (más abajo, en el script) -->
+
+    <div class="hero-info">
+      <div class="hero-izq">
+        <div class="vistas" id="vistas">
+          <button data-vista="botellin" aria-pressed="true">Botellín</button>
+          <button data-vista="pack" aria-pressed="false">Pack de 4</button>
+          <button id="partir" class="partir" hidden>✂ Pártelo 2+2</button>
+        </div>
+        <div class="selector" id="selector" aria-label="Sabores"></div>
+        <p class="hero-claim"><strong>Lo bueno se parte</strong><span id="aviso">Limón y Flor de saúco</span> · Spritz elaborado con cava · 330 ml · 6,5 % vol.</p>
+      </div>
+      <label class="partelo-con">
+        PÁRTELO CON:
+        <input id="nombre" type="text" maxlength="14" placeholder="Lucía" autocomplete="off">
+      </label>
+      <p class="pista">↻ Arrastra para girar</p>
+    </div>
+  </section>
+
+  <!-- CONCEPTO -->
+  <section id="concepto">
+    <div class="contenedor aparece">
+      <span class="etiqueta-seccion">01 · Concepto</span>
+      <h2>Dos sabores.<br><em>Una botella.</em><br>Tu grupo.</h2>
+      <p class="intro">Una gama de spritz listos para tomar, elaborados con cava DO y su burbuja natural. Cada botella junta una fruta principal con un ingrediente que le da un toque distinto. Sin sacacorchos y sin preparar nada: enfriar, abrir y partir.</p>
+
+      <div class="claves">
+        <div class="clave"><b>Cava</b><p>Base de cava DO de Almendralejo, con el respaldo de Bodegas López Morenas.</p></div>
+        <div class="clave"><b>2 en 1</b><p>Doble sabor en cada botella: una fruta y un toque que la hace diferente.</p></div>
+        <div class="clave"><b>6,5 %</b><p>Graduación suave y tapón corona. Para el tardeo o la previa, sin quedarte tocado.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="corte">
+
+  <!-- SABORES -->
+  <section id="sabores">
+    <div class="contenedor aparece">
+      <span class="etiqueta-seccion">02 · Sabores</span>
+      <h2>Elige tu <em>mitad</em></h2>
+      <div class="sabores" id="tarjetas-sabores"></div>
+    </div>
+  </section>
+
+  <hr class="corte">
+
+  <!-- PACKAGING -->
+  <section id="packaging">
+    <div class="contenedor packaging aparece">
+      <figure>
+        <img src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón y Flor de saúco" loading="lazy">
+        <figcaption>Mockup · Botellín 330 ml · Limón y Flor de saúco</figcaption>
+      </figure>
+      <div>
+        <span class="etiqueta-seccion">03 · Packaging</span>
+        <h2>Todo está <em>partido</em> en dos</h2>
+        <ul class="lista">
+          <li><strong>Logotipo partido.</strong> Tipografía gruesa en mayúsculas, legible desde lejos en el lineal, con el nombre en dos colores.</li>
+          <li><strong>Etiqueta en dos colores.</strong> Un bloque por sabor, separados por la línea discontinua de corte.</li>
+          <li><strong>"Pártelo con: ____".</strong> Un espacio en blanco para escribir el nombre de con quién lo compartes.</li>
+          <li><strong>Tapón corona.</strong> Quita formalidad: se abre como una cerveza.</li>
+          <li><strong>Pack de 4 que se parte.</strong> Se divide en dos mitades de 2+2 por la línea de corte: uno pa' ti, uno pa' mí. Pruébalo arriba en 3D.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="corte">
+
+  <!-- FORMATOS Y PRECIOS -->
+  <section id="formatos">
+    <div class="contenedor aparece">
+      <span class="etiqueta-seccion">04 · Formatos</span>
+      <h2>Precio de plan,<br><em>no de copa</em></h2>
+      <div class="formatos">
+        <div class="formato">
+          <h3>Botellín 330 ml</h3>
+          <span class="precio">2,29 €</span>
+          <small>6,94 €/L · para la nevera y la compra por impulso</small>
+        </div>
+        <div class="formato destacado">
+          <h3>Pack de 4 · se parte 2+2</h3>
+          <span class="precio">7,99 €</span>
+          <small>6,05 €/L · 2,00 € la unidad, para comprarlo entre dos</small>
+        </div>
+        <div class="formato">
+          <h3>Botella 750 ml</h3>
+          <span class="precio">4,99 €</span>
+          <small>6,65 €/L · para llevar a la previa o a la cena</small>
+        </div>
+      </div>
+      <div class="kit">
+        <div><b>Kit Pártelo en Casa</b><br>2 botellas de 750 ml + 2 vasos + 1 rotulador. Para regalar.</div>
+        <span class="precio" style="color:inherit;font-size:2rem">14,99 €</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="contenedor">
+      <span>PÁRTELO · Bodegas López Morenas · Proyecto universitario de Marketing</span>
+      <span>Producto para mayores de 18 años. Bebe con moderación.</span>
+    </div>
+  </footer>
+
+<!-- =========================================================
+     SCRIPT 3D
+     ========================================================= -->
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- 1. LISTA DE SABORES ----------
+   c1 = color de la fruta (mitad izquierda), c2 = color del toque (mitad derecha).
+   Limón usa la etiqueta real del mockup. Los otros se generan a partir de ella
+   cambiando colores y textos (son PROVISIONALES hasta tener sus mockups).
+   Si haces el mockup de otro sabor: añádelo en js/etiquetas.js con su id y se usará solo. */
+const SABORES = [
+  { id: 'limon',   fruta: 'Limón',         toque: 'Flor de saúco', c1: '#e4df2c', c2: '#ede5c4' },
+  { id: 'naranja', fruta: 'Naranja',       toque: 'Maracuyá',      c1: '#f28c28', c2: '#f6c445' },
+  { id: 'pomelo',  fruta: 'Pomelo',        toque: 'Frutos rojos',  c1: '#f47c7c', c2: '#b3123d' },
+  { id: 'manzana', fruta: 'Manzana verde', toque: 'Piña',          c1: '#9ccc3c', c2: '#f5d33d' },
+];
+
+/* ---------- 2. ESCENA, CÁMARA Y RENDER ---------- */
+const contenedor = document.getElementById('escena');
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camara.position.set(0, 0.6, 17);
+
+const render = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // alpha = fondo transparente (se ve el CSS)
+render.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+render.toneMapping = THREE.ACESFilmicToneMapping;
+render.outputColorSpace = THREE.SRGBColorSpace;
+contenedor.appendChild(render.domElement);
+
+// Reflejos de "estudio de fotos" para que el vidrio brille
+const pmrem = new THREE.PMREMGenerator(render);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// Luces: una principal y un contraluz del color del sabor
+escena.add(new THREE.AmbientLight(0xffffff, 0.3));
+const luz = new THREE.DirectionalLight(0xffffff, 1.6);
+luz.position.set(4, 6, 6);
+escena.add(luz);
+const contraluz = new THREE.PointLight(0xe4df2c, 22, 20);
+contraluz.position.set(-4, 3, -4);
+escena.add(contraluz);
+
+/* ---------- 3. PIEZAS DEL BOTELLÍN (se crean una vez y se reutilizan) ----------
+   La forma se hace "girando" un perfil (como un torno de alfarero).
+   Medidas sacadas de la foto: radio del cuerpo = 1. */
+const perfil = [
+  [0, 0], [0.82, 0], [0.96, 0.04], [1, 0.16], [1, 0.6], [1, 2], [1, 3.6], [1, 4.15], [0.97, 4.55],
+  [0.86, 4.95], [0.68, 5.4], [0.51, 5.8], [0.43, 6.15], [0.41, 6.6],
+  [0.41, 6.9], [0.46, 6.95], [0.47, 7.05]
+].map(([x, y]) => new THREE.Vector3(x, y, 0));
+const curva = new THREE.CatmullRomCurve3(perfil, false, 'centripetal');
+const botellaGeo = new THREE.LatheGeometry(curva.getPoints(160).map(p => new THREE.Vector2(p.x, p.y)), 128);
+
+// Gotas de condensación: textura de puntitos que hace "relieve" en el vidrio
+function texturaGotas() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * 1024, y = Math.random() * 1024, r = Math.random() ** 2 * 5 + 1;
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, '#fff'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 3);
+  return t;
+}
+const vidrio = new THREE.MeshPhysicalMaterial({
+  color: 0x0c0c0c, roughness: 0.32, metalness: 0,
+  clearcoat: 1, clearcoatRoughness: 0.15,
+  bumpMap: texturaGotas(), bumpScale: 1.2,
+});
+
+// Chapa (tapón corona) con su borde ondulado
+const chapaGeo = new THREE.CylinderGeometry(0.47, 0.52, 0.34, 120, 1);
+const pos = chapaGeo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+  const x = pos.getX(i), z = pos.getZ(i);
+  if (Math.hypot(x, z) < 0.01) continue;
+  const k = 1 + 0.035 * Math.max(0, Math.cos(Math.atan2(z, x) * 21));
+  pos.setX(i, x * k); pos.setZ(i, z * k);
+}
+chapaGeo.computeVertexNormals();
+const chapaMat = new THREE.MeshStandardMaterial({ color: 0xd8d42a, metalness: 0.55, roughness: 0.3 });
+
+// Etiqueta: delantera = foto del mockup "desenrollada"; trasera = dibujada por nosotros
+const R = 1.018, ALTO = 3.25, BASE = 0.88;
+const A = THREE.MathUtils.degToRad(72); // la foto cubre ±72° del frente
+const frenteGeo = new THREE.CylinderGeometry(R, R, ALTO, 96, 1, true, -A, 2 * A);
+const uv = frenteGeo.attributes.uv, p = frenteGeo.attributes.position;
+for (let i = 0; i < uv.count; i++) uv.setX(i, 0.5 + 0.5 * p.getX(i) / (R * Math.sin(A))); // evita que la foto se estire
+const traseraGeo = new THREE.CylinderGeometry(R, R, ALTO, 96, 1, true, A, Math.PI * 2 - 2 * A);
+
+const lienzoFrente = document.createElement('canvas');
+lienzoFrente.width = 724; lienzoFrente.height = 1240; // tamaño fijo (si cambiara, la textura 3D fallaría)
+const ctxFrente = lienzoFrente.getContext('2d');
+const texFrente = new THREE.CanvasTexture(lienzoFrente);
+texFrente.colorSpace = THREE.SRGBColorSpace;
+texFrente.anisotropy = 8;
+const etiquetaMat = new THREE.MeshStandardMaterial({
+  map: texFrente, emissiveMap: texFrente, emissive: 0xffffff, emissiveIntensity: 0.45, roughness: 0.6,
+});
+const traseraMat = new THREE.MeshStandardMaterial({ roughness: 0.65 });
+
+// Monta un botellín completo con las piezas de arriba
+function crearBotellin() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(botellaGeo, vidrio));
+  const chapa = new THREE.Mesh(chapaGeo, chapaMat);
+  chapa.position.y = 7.15;
+  const frente = new THREE.Mesh(frenteGeo, etiquetaMat);
+  const trasera = new THREE.Mesh(traseraGeo, traseraMat);
+  frente.position.y = trasera.position.y = BASE + ALTO / 2;
+  g.add(chapa, frente, trasera);
+  return g;
+}
+
+// Sombra suave en el suelo
+function crearSombra(ancho, fondo) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(0,0,0,.75)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, fondo),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.01;
+  return m;
+}
+
+/* ---------- 4. VISTA 1: UN BOTELLÍN ---------- */
+const vistaBotellin = new THREE.Group();
+vistaBotellin.add(crearBotellin(), crearSombra(4, 4));
+escena.add(vistaBotellin);
+
+/* ---------- 5. VISTA 2: PACK DE 4 QUE SE PARTE EN 2+2 ----------
+   Cada mitad = bandeja de cartón + asa + 2 botellines.
+   Al pulsar "Pártelo", las dos mitades se separan. */
+const vistaPack = new THREE.Group();
+vistaPack.visible = false;
+escena.add(vistaPack);
+
+const SEP = 1.06;          // distancia del centro de cada botellín al centro del pack
+const BANDEJA_ALTO = 0.8;  // bajita, para no tapar la etiqueta
+const LADO = 2.2;          // medio ancho del pack
+
+// Texturas impresas del cartón (se repintan al cambiar de sabor)
+function lienzoCarton(ancho, alto) {
+  const c = document.createElement('canvas');
+  c.width = ancho; c.height = alto;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return { c, g: c.getContext('2d'), t };
+}
+const impresion = {
+  izq: lienzoCarton(1024, 372),   // cara delantera de la mitad izquierda: "PÁRTE"
+  der: lienzoCarton(1024, 372),   // cara delantera de la mitad derecha: "LO"
+  lado: lienzoCarton(1024, 186),  // laterales y trasera
+};
+function pintarCarton(s) {
+  const base = (o, lineaX) => {
+    o.g.fillStyle = '#111'; o.g.fillRect(0, 0, o.c.width, o.c.height);
+    if (lineaX !== undefined) { // línea discontinua de corte en el borde que se parte
+      o.g.setLineDash([22, 16]); o.g.lineWidth = 10; o.g.strokeStyle = '#f4f1e8';
+      o.g.beginPath(); o.g.moveTo(lineaX, 0); o.g.lineTo(lineaX, o.c.height); o.g.stroke();
+      o.g.setLineDash([]);
+    }
+  };
+  const { izq, der, lado } = impresion;
+  base(izq, 1019);
+  izq.g.textAlign = 'right'; izq.g.textBaseline = 'middle';
+  izq.g.font = '900 230px Archivo'; izq.g.fillStyle = '#f4f1e8';
+  izq.g.fillText('PÁRTE', 985, 200);
+
+  base(der, 5);
+  der.g.textAlign = 'left'; der.g.textBaseline = 'middle';
+  der.g.font = '900 230px Archivo'; der.g.fillStyle = s.c1;
+  der.g.fillText('LO', 40, 200);
+  der.g.font = '600 44px Inter'; der.g.fillStyle = '#f4f1e8';
+  der.g.fillText('4 × 330 ml', 420, 140);
+  der.g.fillStyle = '#bdbab0'; der.g.font = '400 38px Inter';
+  der.g.fillText(`${s.fruta} y ${s.toque}`, 420, 215);
+  der.g.fillText('Se parte en 2 + 2', 420, 275);
+
+  base(lado);
+  lado.g.textAlign = 'center'; lado.g.textBaseline = 'middle';
+  lado.g.font = '800 70px Archivo'; lado.g.fillStyle = '#f4f1e8';
+  lado.g.fillText("UNO PA' TI, ", 330, 95);
+  lado.g.fillStyle = s.c1; lado.g.fillText("UNO PA' MÍ", 720, 95);
+
+  Object.values(impresion).forEach(o => (o.t.needsUpdate = true));
+}
+
+const cartonMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
+const matCara = o => new THREE.MeshStandardMaterial({ map: o.t, roughness: 0.85 });
+const asaMat = [
+  new THREE.MeshStandardMaterial({ color: 0xe4df2c, roughness: 0.8, side: THREE.DoubleSide }),
+  new THREE.MeshStandardMaterial({ color: 0xede5c4, roughness: 0.8, side: THREE.DoubleSide }),
+];
+
+// Asa central de cartón con agujero para la mano (una por mitad)
+function crearAsa(material) {
+  const f = new THREE.Shape();
+  f.moveTo(-LADO + 0.05, 0); f.lineTo(LADO - 0.05, 0); f.lineTo(LADO - 0.05, 4.3);
+  f.quadraticCurveTo(LADO - 0.05, 5.3, 1.1, 5.3); f.lineTo(-1.1, 5.3);
+  f.quadraticCurveTo(-LADO + 0.05, 5.3, -LADO + 0.05, 4.3); f.lineTo(-LADO + 0.05, 0);
+  const agujero = new THREE.Path();
+  agujero.absellipse(0, 4.7, 0.8, 0.24, 0, Math.PI * 2, false, 0);
+  f.holes.push(agujero);
+  const geo = new THREE.ExtrudeGeometry(f, { depth: 0.04, bevelEnabled: false });
+  geo.translate(0, 0, -0.02);
+  geo.rotateY(Math.PI / 2); // la ponemos de canto, entre las dos columnas de botellines
+  return new THREE.Mesh(geo, material);
+}
+
+// Una mitad del pack (lado = -1 izquierda, +1 derecha)
+function crearMitad(lado) {
+  const mitad = new THREE.Group();
+  const cx = lado * LADO / 2; // centro de esta mitad
+  // Bandeja: caja con [derecha, izquierda, arriba, abajo, delante, detrás]
+  const caras = [cartonMat, cartonMat, cartonMat, cartonMat, cartonMat, cartonMat];
+  caras[4] = matCara(lado < 0 ? impresion.izq : impresion.der);
+  const bandeja = new THREE.Mesh(new THREE.BoxGeometry(LADO - 0.02, BANDEJA_ALTO, LADO * 2), caras);
+  bandeja.position.set(cx, BANDEJA_ALTO / 2, 0);
+  mitad.add(bandeja);
+  // Laterales exteriores con el lema
+  const lateral = new THREE.Mesh(new THREE.PlaneGeometry(LADO * 2, BANDEJA_ALTO), matCara(impresion.lado));
+  lateral.position.set(lado * (LADO - 0.01) + lado * 0.02, BANDEJA_ALTO / 2, 0);
+  lateral.rotation.y = lado * Math.PI / 2;
+  mitad.add(lateral);
+  // Asa en el borde interior, del color de una de las dos mitades del sabor
+  const asa = crearAsa(asaMat[lado < 0 ? 0 : 1]);
+  asa.position.x = lado * 0.03;
+  mitad.add(asa);
+  // Dos botellines (delante y detrás)
+  [-SEP, SEP].forEach(z => {
+    const b = crearBotellin();
+    b.position.set(lado * SEP, 0.02, z);
+    mitad.add(b);
+  });
+  mitad.add(crearSombra(LADO * 1.6, LADO * 2.6));
+  mitad.children.at(-1).position.x = cx;
+  return mitad;
+}
+const mitadIzq = crearMitad(-1);
+const mitadDer = crearMitad(1);
+vistaPack.add(mitadIzq, mitadDer);
+
+/* ---------- 6. ETIQUETAS DE CADA SABOR ---------- */
+const imgLimon = new Image();
+const etiquetasListas = {}; // id del sabor -> lienzo con su etiqueta (sin nombre)
+let saborActual = SABORES[0];
+let nombre = '';
+
+const aRGB = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const esClaro = hex => { const [r, g, b] = aRGB(hex); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
+
+// Escribe un texto en mayúsculas centrado en una caja, en 1 o 2 líneas, ajustando el tamaño
+function textoEnCaja(g, texto, cx, cy, ancho, tam, color) {
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const palabras = texto.toUpperCase().split(' ');
+  let lineas = [palabras.join(' ')];
+  g.font = `800 ${tam}px Archivo`;
+  // Si en una línea quedaría muy pequeño, lo partimos en dos líneas equilibradas
+  if (g.measureText(lineas[0]).width > ancho * 1.3 && palabras.length > 1) {
+    let mejor = 1, dif = Infinity;
+    for (let i = 1; i < palabras.length; i++) {
+      const d = Math.abs(palabras.slice(0, i).join(' ').length - palabras.slice(i).join(' ').length);
+      if (d < dif) { dif = d; mejor = i; }
+    }
+    lineas = [palabras.slice(0, mejor).join(' '), palabras.slice(mejor).join(' ')];
+  }
+  while (Math.max(...lineas.map(l => g.measureText(l).width)) > ancho) { tam -= 1; g.font = `800 ${tam}px Archivo`; }
+  const alto = tam * 0.95;
+  lineas.forEach((l, i) => g.fillText(l, cx, cy + (i - (lineas.length - 1) / 2) * alto));
+}
+
+// Crea la etiqueta de un sabor a partir de la de limón
+function crearEtiqueta(s) {
+  const w = imgLimon.naturalWidth, h = imgLimon.naturalHeight, k = w / 362; // medidas tomadas sobre 362 px de ancho
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(imgLimon, 0, 0);
+  if (s.id === 'limon') return c;
+
+  // a) Cambiar el amarillo del "LO" del logo por el color de la fruta
+  const zona = g.getImageData(0, 0, w, Math.round(380 * k));
+  const d = zona.data, [nr, ng, nb] = aRGB(s.c1);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gg = d[i + 1], b = d[i + 2];
+    const max = Math.max(r, gg, b), min = Math.min(r, gg, b);
+    const sat = max ? (max - min) / max : 0;
+    if (sat > 0.3 && max > 60 && r > b + 40 && gg > b + 40) { // píxel amarillo
+      const luz = max / 230;
+      d[i] = Math.min(255, nr * luz); d[i + 1] = Math.min(255, ng * luz); d[i + 2] = Math.min(255, nb * luz);
+    }
+  }
+  g.putImageData(zona, 0, 0);
+
+  // b) Tapar las dos cajas de sabor y pintarlas de nuevo (siguen la curva de la botella)
+  const forma = () => {
+    g.beginPath();
+    g.moveTo(2 * k, 397 * k);
+    g.quadraticCurveTo(180 * k, 418 * k, 358 * k, 394 * k);
+    g.lineTo(358 * k, 497 * k);
+    g.quadraticCurveTo(180 * k, 514 * k, 2 * k, 502 * k);
+    g.closePath();
+  };
+  g.save(); forma(); g.clip();
+  g.fillStyle = s.c2; g.fillRect(0, 380 * k, w, 150 * k);
+  g.fillStyle = s.c1; g.fillRect(0, 380 * k, 180 * k, 150 * k);
+  // sombreado suave como en la foto (más oscuro en los bordes)
+  const sombra = g.createLinearGradient(0, 0, w, 0);
+  sombra.addColorStop(0, 'rgba(0,0,0,.28)'); sombra.addColorStop(0.25, 'rgba(0,0,0,0)');
+  sombra.addColorStop(0.75, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,.3)');
+  g.fillStyle = sombra; g.fillRect(0, 380 * k, w, 150 * k);
+  // línea discontinua de corte
+  g.setLineDash([5 * k, 4 * k]); g.lineWidth = 2 * k; g.strokeStyle = '#111';
+  g.beginPath(); g.moveTo(180 * k, 380 * k); g.lineTo(180 * k, 530 * k); g.stroke();
+  g.restore();
+  textoEnCaja(g, s.fruta, 92 * k, 455 * k, 158 * k, 40 * k, esClaro(s.c1) ? '#111' : '#f4f1e8');
+  textoEnCaja(g, 'y ' + s.toque, 268 * k, 452 * k, 158 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
+  return c;
+}
+
+// Si hay mockup propio del sabor en js/etiquetas.js, se usa; si no, se genera
+function etiquetaDe(s) {
+  if (!etiquetasListas[s.id]) {
+    const propia = s.id !== 'limon' && window.ETIQUETAS[s.id];
+    if (propia) {
+      const img = new Image();
+      img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); etiquetasListas[s.id] = c; dibujarEtiqueta(); };
+      img.src = propia;
+      return null;
+    }
+    etiquetasListas[s.id] = crearEtiqueta(s);
+  }
+  return etiquetasListas[s.id];
+}
+
+// Pinta la etiqueta activa + el nombre de "PÁRTELO CON"
+function dibujarEtiqueta() {
+  if (!imgLimon.naturalWidth) return;
+  const base = etiquetaDe(saborActual);
+  if (!base) return;
+  const w = lienzoFrente.width, h = lienzoFrente.height;
+  ctxFrente.drawImage(base, 0, 0, w, h);
+  if (nombre) {
+    const x = w * 0.40, y = h * 0.938, ancho = w * 0.52;
+    let tam = h * 0.042;
+    ctxFrente.textAlign = 'left'; ctxFrente.textBaseline = 'alphabetic';
+    ctxFrente.font = `${tam}px "Permanent Marker"`;
+    while (ctxFrente.measureText(nombre).width > ancho && tam > 8) { tam -= 1; ctxFrente.font = `${tam}px "Permanent Marker"`; }
+    ctxFrente.fillStyle = '#1b2a8c'; // tinta de rotulador azul
+    ctxFrente.fillText(nombre, x, y);
+  }
+  texFrente.needsUpdate = true;
+}
+
+// Contraetiqueta (detrás)
+function texturaTrasera(s) {
+  const c = document.createElement('canvas');
+  c.width = 1400; c.height = 1200;
+  const g = c.getContext('2d');
+  g.fillStyle = '#121212'; g.fillRect(0, 0, c.width, c.height);
+  g.textAlign = 'center'; g.fillStyle = '#f4f1e8';
+  g.font = '900 150px Archivo'; g.fillText('LO BUENO', 700, 380);
+  g.fillStyle = s.c1; g.fillText('SE PARTE', 700, 540);
+  g.setLineDash([26, 18]); g.lineWidth = 6; g.strokeStyle = 'rgba(244,241,232,.5)';
+  g.beginPath(); g.moveTo(330, 640); g.lineTo(1070, 640); g.stroke();
+  g.fillStyle = '#f4f1e8'; g.font = '600 46px Inter';
+  g.fillText("Uno pa' ti, uno pa' mí.", 700, 740);
+  g.font = '400 36px Inter'; g.fillStyle = '#bdbab0';
+  g.fillText(`${s.fruta} y ${s.toque} · Spritz elaborado con cava DO`, 700, 830);
+  g.fillText('Bodegas López Morenas · Almendralejo, Extremadura', 700, 885);
+  g.fillText('Servir muy frío · +18 · Bebe con moderación', 700, 990);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+document.getElementById('nombre').addEventListener('input', e => {
+  nombre = e.target.value;
+  dibujarEtiqueta();
+  girarAlFrente();
+});
+
+/* ---------- 7. SELECTOR DE SABORES ---------- */
+const selector = document.getElementById('selector');
+const tarjetas = document.getElementById('tarjetas-sabores');
+const aviso = document.getElementById('aviso');
+let fuentesListas = false;
+
+function elegirSabor(s) {
+  saborActual = s;
+  chapaMat.color.set(s.c1);
+  contraluz.color.set(s.c1);
+  asaMat[0].color.set(s.c1);
+  asaMat[1].color.set(s.c2);
+  document.documentElement.style.setProperty('--sabor', s.c1);
+  document.documentElement.style.setProperty('--sabor-2', s.c2);
+  aviso.textContent = `${s.fruta} y ${s.toque}`;
+  selector.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+  if (fuentesListas) {
+    traseraMat.map?.dispose();
+    traseraMat.map = texturaTrasera(s);
+    traseraMat.needsUpdate = true;
+    pintarCarton(s);
+    dibujarEtiqueta();
+  }
+}
+
+SABORES.forEach(s => {
+  // Botón redondo en la portada
+  const b = document.createElement('button');
+  b.dataset.id = s.id;
+  b.style.setProperty('--c1', s.c1);
+  b.style.setProperty('--c2', s.c2);
+  b.title = b.ariaLabel = `${s.fruta} y ${s.toque}`;
+  b.onclick = () => elegirSabor(s);
+  selector.appendChild(b);
+
+  // Tarjeta en la sección "Sabores": al pulsarla, sube a verlo en 3D
+  const t = document.createElement('button');
+  t.className = 'sabor';
+  t.innerHTML = `
+    <div class="sabor-colores">
+      <div style="background:${s.c1};color:${esClaro(s.c1) ? '#111' : '#f4f1e8'}">${s.fruta}</div>
+      <div style="background:${s.c2};color:${esClaro(s.c2) ? '#111' : '#f4f1e8'}">y ${s.toque}</div>
+    </div>
+    <div class="sabor-pie"><span>${s.fruta} + ${s.toque}</span><span>Ver en 3D ↑</span></div>`;
+  t.onclick = () => { elegirSabor(s); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  tarjetas.appendChild(t);
+});
+
+/* ---------- 8. BOTELLÍN / PACK Y "PÁRTELO" ---------- */
+let vista = 'botellin';
+let partido = 0, partidoObjetivo = 0; // 0 = pack junto, 1 = partido en 2+2
+const botonPartir = document.getElementById('partir');
+
+document.querySelectorAll('#vistas [data-vista]').forEach(b => b.addEventListener('click', () => {
+  vista = b.dataset.vista;
+  document.querySelectorAll('#vistas [data-vista]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  vistaBotellin.visible = vista === 'botellin';
+  vistaPack.visible = vista === 'pack';
+  botonPartir.hidden = vista !== 'pack';
+  ajustar();
+}));
+botonPartir.addEventListener('click', () => {
+  partidoObjetivo = partidoObjetivo ? 0 : 1;
+  botonPartir.textContent = partidoObjetivo ? '↺ Juntar' : '✂ Pártelo 2+2';
+});
+
+/* ---------- 9. GIRAR CON EL RATÓN O EL DEDO ---------- */
+const controles = new OrbitControls(camara, render.domElement);
+controles.enableZoom = false;
+controles.enablePan = false;
+controles.enableDamping = true;      // giro suave, con inercia
+controles.autoRotate = true;         // gira solo hasta que lo tocas
+controles.autoRotateSpeed = 1.6;
+controles.minPolarAngle = Math.PI * 0.3;
+controles.maxPolarAngle = Math.PI * 0.62;
+let pausa;
+controles.addEventListener('start', () => { controles.autoRotate = false; clearTimeout(pausa); });
+controles.addEventListener('end', () => { pausa = setTimeout(() => controles.autoRotate = true, 3000); });
+
+// Al escribir un nombre, se pone de frente para que se vea
+let haciaFrente = false;
+function girarAlFrente() {
+  controles.autoRotate = false; haciaFrente = true;
+  clearTimeout(pausa);
+  pausa = setTimeout(() => { controles.autoRotate = true; }, 5000);
+}
+
+/* ---------- 10. TAMAÑO Y ANIMACIÓN ---------- */
+let altura = -3.75;
+function ajustar() {
+  const w = contenedor.clientWidth, h = contenedor.clientHeight;
+  const movil = w / h < 0.7;
+  render.setSize(w, h);
+  camara.aspect = w / h;
+  // El pack es más ancho: alejamos la cámara (y más aún en el móvil)
+  const distancia = vista === 'pack' ? (movil ? 40 : 24) : (movil ? 23 : 19);
+  camara.position.setLength(distancia);
+  altura = movil ? -2.3 : -3.75; // en móvil, más arriba
+  camara.updateProjectionMatrix();
+}
+window.addEventListener('resize', ajustar);
+ajustar();
+
+const reloj = new THREE.Clock();
+render.setAnimationLoop(() => {
+  const t = reloj.getElapsedTime();
+  const flota = Math.sin(t * 1.2) * 0.08;
+  vistaBotellin.position.y = altura + flota;
+  vistaPack.position.y = altura + 0.3 + flota;
+
+  // Animación de partir el pack: cada mitad se va hacia su lado y gira un poco
+  partido += (partidoObjetivo - partido) * 0.08;
+  const e = partido * partido * (3 - 2 * partido); // suavizado
+  mitadIzq.position.x = -e * 1.6; mitadIzq.rotation.y = e * 0.35; mitadIzq.position.y = Math.sin(e * Math.PI) * 0.4;
+  mitadDer.position.x = e * 1.6;  mitadDer.rotation.y = -e * 0.35; mitadDer.position.y = Math.sin(e * Math.PI) * 0.4;
+
+  if (haciaFrente) {
+    // Lleva la cámara poco a poco a la vista frontal
+    const ang = Math.atan2(camara.position.x, camara.position.z);
+    const nuevo = ang * 0.9;
+    const d = Math.hypot(camara.position.x, camara.position.z);
+    camara.position.x = Math.sin(nuevo) * d;
+    camara.position.z = Math.cos(nuevo) * d;
+    if (Math.abs(nuevo) < 0.005) haciaFrente = false;
+  }
+  controles.update();
+  render.render(escena, camara);
+});
+
+/* ---------- 11. ARRANQUE ---------- */
+// Esperamos a las fuentes para que los textos de etiquetas y cartón salgan bien
+Promise.all([
+  document.fonts.load('900 150px Archivo'),
+  document.fonts.load('800 40px Archivo'),
+  document.fonts.load('600 40px Inter'),
+  document.fonts.load('40px "Permanent Marker"'),
+]).finally(() => {
+  imgLimon.onload = () => { fuentesListas = true; elegirSabor(saborActual); };
+  imgLimon.src = window.ETIQUETAS.limon;
+});
+elegirSabor(SABORES[0]);
+
+// Las secciones aparecen suavemente al hacer scroll
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: 0.15 });
+document.querySelectorAll('.aparece').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

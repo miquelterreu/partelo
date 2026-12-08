@@ -1,0 +1,214 @@
+/* =========================================================
+   PÁRTELO · estilos de la web
+   1. Variables (colores y fuentes de la marca)
+   2. Base
+   3. Portada con el botellín 3D
+   4. Secciones
+   5. Móvil
+   ========================================================= */
+
+/* 1. VARIABLES: si cambia un color de marca, se cambia solo aquí */
+:root {
+  --negro: #0a0a0a;
+  --negro-2: #141414;
+  --gris: #8a8a8a;
+  --blanco: #f4f1e8;
+  --sabor: #e4df2c;      /* amarillo limón (cambia según el sabor) */
+  --sabor-2: #ede5c4;    /* crema flor de saúco */
+  --titulo: "Archivo", system-ui, sans-serif;
+  --texto: "Inter", system-ui, sans-serif;
+}
+
+/* 2. BASE */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  background: var(--negro);
+  color: var(--blanco);
+  font-family: var(--texto);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+
+.contenedor { width: min(1150px, 100% - 32px); margin-inline: auto; }
+
+.etiqueta-seccion {
+  display: inline-block;
+  font-size: .75rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--sabor);
+  margin-bottom: 1rem;
+}
+h2 {
+  font-family: var(--titulo);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  line-height: .95;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+h2 em { font-style: normal; color: var(--sabor); }
+
+/* Línea discontinua de "corte": el recurso gráfico de la marca */
+.corte { border: 0; border-top: 2px dashed rgba(244, 241, 232, .25); margin: 0; }
+
+/* Menú superior */
+.menu {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px;
+  background: linear-gradient(var(--negro), transparent);
+}
+.logo { font-family: var(--titulo); font-weight: 900; font-size: 1.3rem; text-decoration: none; letter-spacing: -.02em; }
+.logo span, .titulo-gigante span { color: var(--sabor); }
+.menu nav { display: flex; gap: 22px; font-size: .85rem; }
+.menu nav a { text-decoration: none; opacity: .75; transition: opacity .2s; }
+.menu nav a:hover { opacity: 1; }
+
+/* 3. PORTADA (HERO) */
+.hero {
+  position: relative;
+  height: 100svh; min-height: 620px;
+  overflow: clip; /* clip (no hidden) para que no se desplace de lado al escribir */
+  /* foco de luz detrás del botellín */
+  background: radial-gradient(circle at 50% 55%, #2a2a17 0%, var(--negro) 55%);
+}
+.titulo-gigante {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -58%);
+  font-family: var(--titulo); font-weight: 900;
+  font-size: 23vw; line-height: 1; letter-spacing: -.04em;
+  white-space: nowrap; user-select: none;
+  color: var(--blanco);
+  opacity: .95;
+}
+#escena { position: absolute; inset: 0; z-index: 2; cursor: grab; }
+#escena:active { cursor: grabbing; }
+#escena canvas { display: block; }
+
+.hero-info {
+  position: absolute; z-index: 3; left: 24px; right: 24px; bottom: 28px;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  pointer-events: none;
+}
+.hero-info > * { pointer-events: auto; }
+.hero-claim { font-size: .9rem; color: var(--gris); max-width: 260px; }
+.hero-claim strong { display: block; color: var(--blanco); font-family: var(--titulo); font-size: 1.4rem; text-transform: uppercase; line-height: 1.1; }
+.pista { font-size: .8rem; color: var(--gris); text-align: right; white-space: nowrap; }
+
+/* "PÁRTELO CON: ____" que escribe en la etiqueta 3D */
+.partelo-con {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--blanco); color: var(--negro);
+  border-radius: 999px; padding: 8px 8px 8px 18px;
+  font-family: var(--titulo); font-weight: 800; font-size: .85rem;
+  white-space: nowrap;
+}
+.partelo-con input {
+  border: 0; outline: 0; background: transparent;
+  border-bottom: 2px solid var(--negro);
+  font: 1.05rem "Permanent Marker", cursive; color: var(--negro);
+  width: 150px; padding: 0 4px;
+}
+
+/* Selector de sabores (encima del botellín) */
+.selector {
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+.selector button {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid transparent; cursor: pointer;
+  background: linear-gradient(90deg, var(--c1) 50%, var(--c2) 50%);
+  transition: transform .2s, border-color .2s;
+}
+.selector button[aria-pressed="true"] { border-color: var(--blanco); transform: scale(1.15); }
+.selector button:disabled { opacity: .3; cursor: not-allowed; }
+
+/* 4. SECCIONES */
+section { padding: clamp(72px, 12vw, 140px) 0; }
+
+/* Concepto: 3 claves */
+.claves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 2rem; }
+.clave { background: var(--negro-2); border-radius: 18px; padding: 28px; }
+.clave b { display: block; font-family: var(--titulo); font-size: 2.4rem; font-weight: 900; color: var(--sabor); line-height: 1; margin-bottom: .6rem; }
+.clave p { color: #bdbab0; font-size: .95rem; }
+.intro { max-width: 640px; color: #bdbab0; font-size: 1.1rem; }
+
+/* Sabores: tarjetas partidas en dos colores */
+.sabores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.sabor { border-radius: 18px; overflow: hidden; background: var(--negro-2); }
+.sabor-colores { display: grid; grid-template-columns: 1fr 1fr; height: 120px; }
+.sabor-colores div { display: flex; align-items: center; justify-content: center; color: var(--negro); font-family: var(--titulo); font-weight: 800; text-transform: uppercase; font-size: .95rem; text-align: center; padding: 8px; line-height: 1.1; }
+.sabor-colores div + div { border-left: 2px dashed rgba(0,0,0,.45); }
+.sabor-pie { padding: 16px 18px; display: flex; justify-content: space-between; font-size: .85rem; color: var(--gris); }
+.sabor.pronto .sabor-colores { filter: saturate(.35) brightness(.6); }
+.sabor.activo .sabor-pie { color: var(--sabor); }
+
+/* Packaging */
+.packaging { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.packaging figure { border-radius: 22px; overflow: hidden; }
+.packaging figure img { width: 100%; max-height: 75vh; object-fit: cover; object-position: center 60%; border-radius: 22px; }
+.packaging figcaption { font-size: .8rem; color: var(--gris); padding-top: 10px; }
+.lista { list-style: none; display: grid; gap: 18px; }
+.lista li { padding-left: 34px; position: relative; color: #bdbab0; }
+.lista li::before { content: "✂"; position: absolute; left: 0; color: var(--sabor); }
+.lista strong { color: var(--blanco); }
+
+/* Formatos y precios */
+.formatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.formato { border: 2px dashed rgba(244,241,232,.2); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 6px; }
+.formato h3 { font-family: var(--titulo); font-size: 1.1rem; text-transform: uppercase; }
+.precio { font-family: var(--titulo); font-weight: 900; font-size: 3rem; color: var(--sabor); line-height: 1.1; }
+.formato small { color: var(--gris); }
+.formato.destacado { border-style: solid; border-color: var(--sabor); }
+.kit { margin-top: 16px; background: var(--sabor); color: var(--negro); border-radius: 18px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.kit b { font-family: var(--titulo); font-size: 1.3rem; text-transform: uppercase; }
+
+/* Pie */
+footer { padding: 48px 0; color: var(--gris); font-size: .8rem; }
+footer .contenedor { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* Aparición suave al hacer scroll */
+.aparece { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s; }
+.aparece.visible { opacity: 1; transform: none; }
+
+/* 5. MÓVIL */
+@media (max-width: 860px) {
+  .pista { display: none; }
+  .claves, .formatos { grid-template-columns: 1fr; }
+  .sabores { grid-template-columns: 1fr 1fr; }
+  .packaging { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .menu nav { display: none; }
+  .titulo-gigante { font-size: 25vw; transform: translate(-50%, -95%); }
+  .hero-info { flex-direction: column; align-items: center; text-align: center; bottom: 20px; }
+  .hero-claim { max-width: none; }
+  .pista { display: none; }
+  .selector { justify-content: center; }
+  .sabores { grid-template-columns: 1fr; }
+}
+
+/* ---------- Versión 2: botellín / pack y tarjetas pulsables ---------- */
+.vistas { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.vistas button {
+  font: 700 .8rem var(--titulo); text-transform: uppercase; letter-spacing: .04em;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--blanco); border: 1.5px solid rgba(244,241,232,.3);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.vistas button[aria-pressed="true"] { background: var(--blanco); color: var(--negro); border-color: var(--blanco); }
+.vistas .partir { background: var(--sabor); color: var(--negro); border: 1.5px dashed var(--negro); }
+.vistas .partir[hidden] { display: none; }
+
+/* Las tarjetas de sabor ahora son botones */
+button.sabor { border: 0; padding: 0; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: transform .25s; }
+button.sabor:hover { transform: translateY(-4px); }
+button.sabor .sabor-pie span:last-child { color: var(--blanco); }
+
+@media (max-width: 600px) {
+  .vistas { justify-content: center; }
+}
