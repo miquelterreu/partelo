@@ -243,7 +243,7 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
   color: var(--blanco); font: inherit; transition: transform .25s, box-shadow .25s;
 }
 .pieza:hover { transform: translateY(-4px); box-shadow: 0 0 0 1.5px var(--g1); }
-.pieza img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.pieza img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; }
 .pieza.ancha { grid-column: 1 / -1; }
 .pieza.ancha img { aspect-ratio: auto; max-height: 260px; }
 .pieza .num { position: absolute; top: 12px; left: 14px; font: 900 .8rem var(--titulo); color: var(--g1); }
@@ -265,7 +265,18 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
 .visor-cerrar { position: absolute; top: 10px; right: 12px; background: var(--blanco); color: var(--negro); border: 0; border-radius: 50%; width: 34px; height: 34px; font-weight: 900; cursor: pointer; z-index: 1; }
 
 @media (max-width: 860px) { .gama-galeria { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .gama-pestanas button { font-size: .7rem; padding: 8px 12px; } .gama-pie { justify-content: center; text-align: center; } }
+@media (max-width: 600px) {
+  /* Pestañas: rejilla de 2 × 2, todas del mismo ancho */
+  .gama-pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gama-pestanas button { font-size: .68rem; padding: 10px 6px; line-height: 1.25; text-align: center; }
+  /* Tarjetas más compactas para que la botella se vea grande */
+  .gama-galeria { gap: 10px; }
+  .pieza { padding: 30px 8px 12px; border-radius: 14px; gap: 6px; }
+  .pieza .num { top: 10px; left: 12px; }
+  .pieza .nombre { font-size: .68rem; }
+  .pieza.ancha img { max-height: 160px; }
+  .gama-pie { justify-content: center; text-align: center; }
+}
 
 /* ---------- Versión 5: En su momento (fotos de ambiente) ---------- */
 .momentos { display: grid; gap: 14px; margin-top: 2rem; }
