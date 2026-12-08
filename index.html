@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=8">
+  <link rel="stylesheet" href="estilos.css?v=9">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=8"></script>
+  <script src="etiquetas.js?v=9"></script>
 </head>
 <body>
 
@@ -170,7 +170,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const SABORES = [
   { id: 'limon',   fruta: 'Limón',         toque: 'Flor de saúco', c1: '#e4df2c', c2: '#ede5c4' },
   { id: 'naranja', fruta: 'Naranja',       toque: 'Maracuyá',      c1: '#f28c28', c2: '#f6c445' },
-  { id: 'pomelo',  fruta: 'Pomelo',        toque: 'Frutos rojos',  c1: '#f47c7c', c2: '#b3123d' },
+  { id: 'pomelo',  fruta: 'Pomelo',        toque: 'Frutos rojos',  c1: '#f47c7c', c2: '#b3123d', c2t: '#e8476b' }, // c2t: rojo más claro para que se lea sobre negro
   { id: 'manzana', fruta: 'Manzana verde', toque: 'Piña',          c1: '#9ccc3c', c2: '#f5d33d' },
 ];
 
@@ -542,7 +542,7 @@ const CREMA = '#ece6d6'; // color del "toque", igual que "FLOR DE SAÚCO" en el 
 
 // Escribe "FRUTA • TOQUE": la fruta en su color, el punto y el toque en crema
 function lineaSabor(g, s, cx, cy, anchoMax, tam) {
-  const partes = [[s.fruta.toUpperCase(), s.c1], ['  •  ', CREMA], [s.toque.toUpperCase(), CREMA]];
+  const partes = [[s.fruta.toUpperCase(), s.c1], ['  •  ', CREMA], [s.toque.toUpperCase(), s.c2t || s.c2]]; // el toque en su color
   const medir = () => partes.reduce((t, [txt]) => t + g.measureText(txt).width, 0);
   g.font = `800 ${tam}px Archivo`;
   while (medir() > anchoMax && tam > 8) { tam -= 1; g.font = `800 ${tam}px Archivo`; }
