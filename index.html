@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=5">
+  <link rel="stylesheet" href="estilos.css?v=6">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=5"></script>
+  <script src="etiquetas.js?v=6"></script>
 </head>
 <body>
 
@@ -97,7 +97,7 @@
   <section id="packaging">
     <div class="contenedor packaging aparece">
       <figure>
-        <img id="foto-mockup" src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón + Flor de saúco" loading="lazy">
+        <img id="foto-mockup" src="mockup-v2.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón + Flor de saúco" loading="lazy">
         <figcaption id="pie-foto">Mockup · Botellín 330 ml · Limón + Flor de saúco</figcaption>
         <!-- Cambiar de sabor aquí también cambia la foto y los colores de toda la web -->
         <div class="selector selector-foto" id="selector-foto" aria-label="Sabor de la foto"></div>
@@ -111,10 +111,10 @@
         <h2>Todo está <em>partido</em> en dos</h2>
         <ul class="lista">
           <li><strong>Logotipo partido.</strong> Tipografía gruesa en mayúsculas, legible desde lejos en el lineal, con el nombre en dos colores.</li>
-          <li><strong>Etiqueta en dos colores.</strong> Un bloque por sabor, separados por la línea discontinua de corte.</li>
+          <li><strong>Sabores en dos colores.</strong> La fruta en su color y el toque en crema, separados por un punto entre dos líneas finas. Fondo siempre negro.</li>
           <li><strong>"Pártelo con: ____".</strong> Un espacio en blanco para escribir el nombre de con quién lo compartes.</li>
           <li><strong>Tapón corona.</strong> Quita formalidad: se abre como una cerveza.</li>
-          <li><strong>Botella 750 ml para compartir.</strong> Misma estética negra, pero con collarín en el cuello del color del sabor, franja de sabores más grande y hueco para dos nombres.</li>
+          <li><strong>Botella 750 ml para compartir.</strong> Misma estética negra, pero con collarín en el cuello del color del sabor, sabores en letra más grande y hueco para dos nombres.</li>
           <li><strong>Pack de 4 que se parte.</strong> Se divide en dos mitades de 2+2 por la línea de corte: uno pa' ti, uno pa' mí. Pruébalo arriba en 3D.</li>
         </ul>
       </div>
@@ -171,7 +171,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    c1 = color de la fruta (mitad izquierda), c2 = color del toque (mitad derecha).
    Limón usa la etiqueta real del mockup. Los otros se generan a partir de ella
    cambiando colores y textos (son PROVISIONALES hasta tener sus mockups).
-   Si haces el mockup de otro sabor: añádelo en js/etiquetas.js con su id y se usará solo. */
+   Si haces el mockup de otro sabor: añádelo en etiquetas.js con su id y se usará solo. */
 const SABORES = [
   { id: 'limon',   fruta: 'Limón',         toque: 'Flor de saúco', c1: '#e4df2c', c2: '#ede5c4' },
   { id: 'naranja', fruta: 'Naranja',       toque: 'Maracuyá',      c1: '#f28c28', c2: '#f6c445' },
@@ -251,7 +251,7 @@ chapaGeo.computeVertexNormals();
 const chapaMat = new THREE.MeshStandardMaterial({ color: 0xd8d42a, metalness: 0.55, roughness: 0.3 });
 
 // Etiqueta: delantera = foto del mockup "desenrollada"; trasera = dibujada por nosotros
-const R = 1.018, ALTO = 3.25, BASE = 0.88;
+const R = 1.018, ALTO = 3.36, BASE = 0.82; // proporción del recorte 362 × 640
 const A = THREE.MathUtils.degToRad(72); // la foto cubre ±72° del frente
 const frenteGeo = new THREE.CylinderGeometry(R, R, ALTO, 96, 1, true, -A, 2 * A);
 const uv = frenteGeo.attributes.uv, p = frenteGeo.attributes.position;
@@ -259,7 +259,7 @@ for (let i = 0; i < uv.count; i++) uv.setX(i, 0.5 + 0.5 * p.getX(i) / (R * Math.
 const traseraGeo = new THREE.CylinderGeometry(R, R, ALTO, 96, 1, true, A, Math.PI * 2 - 2 * A);
 
 const lienzoFrente = document.createElement('canvas');
-lienzoFrente.width = 724; lienzoFrente.height = 1240; // tamaño fijo (si cambiara, la textura 3D fallaría)
+lienzoFrente.width = 724; lienzoFrente.height = 1280; // tamaño fijo (si cambiara, la textura 3D fallaría)
 const ctxFrente = lienzoFrente.getContext('2d');
 const texFrente = new THREE.CanvasTexture(lienzoFrente);
 texFrente.colorSpace = THREE.SRGBColorSpace;
@@ -471,19 +471,16 @@ function dibujar750(s, base) {
   g.fillStyle = '#111'; g.fillRect(0, 0, W, 1100);
   // Labios + logo: los mismos de la etiqueta del botellín (con el "LO" del color del sabor)
   if (base) {
-    const alto = 690 / 724 * 600;
-    g.drawImage(base, 0, 0, base.width, base.height * 690 / 1240, (W - 600) / 2, 20, 600, alto);
+    const alto = 700 / 724 * 600; // labios + logo: los 350 px de arriba de la etiqueta
+    g.drawImage(base, 0, 0, base.width, base.height * 350 / 640, (W - 600) / 2, 20, 600, alto);
   }
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#f4f1e8'; g.font = '600 40px Inter';
   g.fillText('SPRITZ ELABORADO CON CAVA', W / 2, 670);
-  // Franja de sabores (más grande que en el botellín)
-  g.fillStyle = s.c1; g.fillRect(150, 715, 350, 170); // franja dentro de la zona frontal (los bordes se ven de lado)
-  g.fillStyle = s.c2; g.fillRect(500, 715, 350, 170);
-  g.setLineDash([16, 12]); g.lineWidth = 6; g.strokeStyle = '#111';
-  g.beginPath(); g.moveTo(500, 715); g.lineTo(500, 885); g.stroke(); g.setLineDash([]);
-  textoEnCaja(g, s.fruta, 325, 800, 300, 62, esClaro(s.c1) ? '#111' : '#f4f1e8');
-  textoEnCaja(g, s.toque, 675, 800, 300, 62, esClaro(s.c2) ? '#111' : '#f4f1e8');
+  // Sabores en texto de color, entre dos líneas finas (como el mockup)
+  g.strokeStyle = 'rgba(244,241,232,.8)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(330, 720); g.lineTo(670, 720); g.moveTo(330, 880); g.lineTo(670, 880); g.stroke();
+  lineaSabor(g, s, W / 2, 800, 640, 66);
   g.fillStyle = '#f4f1e8'; g.font = '400 40px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('750 ml · 6,5 % vol.', W / 2, 935);
   // Hueco para DOS nombres
@@ -558,45 +555,46 @@ function teñirAmarillo(g, x, y, w, h, hex) {
   g.putImageData(zona, x, y);
 }
 
+// Medidas de la etiqueta (sobre 362 px de ancho): línea de sabores entre y = 446 y y = 512
+const LINEA_SABOR = { y1: 446, y2: 512, centro: 481, ancho: 330 };
+const CREMA = '#ece6d6'; // color del "toque", igual que "FLOR DE SAÚCO" en el mockup
+
+// Escribe "FRUTA • TOQUE": la fruta en su color, el punto y el toque en crema
+function lineaSabor(g, s, cx, cy, anchoMax, tam) {
+  const partes = [[s.fruta.toUpperCase(), s.c1], ['  •  ', CREMA], [s.toque.toUpperCase(), CREMA]];
+  const medir = () => partes.reduce((t, [txt]) => t + g.measureText(txt).width, 0);
+  g.font = `800 ${tam}px Archivo`;
+  while (medir() > anchoMax && tam > 8) { tam -= 1; g.font = `800 ${tam}px Archivo`; }
+  let x = cx - medir() / 2;
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  partes.forEach(([txt, color]) => { g.fillStyle = color; g.fillText(txt, x, cy); x += g.measureText(txt).width; });
+}
+
 // Crea la etiqueta de un sabor a partir de la de limón
 function crearEtiqueta(s) {
-  const w = imgLimon.naturalWidth, h = imgLimon.naturalHeight, k = w / 362; // medidas tomadas sobre 362 px de ancho
+  const w = imgLimon.naturalWidth, h = imgLimon.naturalHeight, k = w / 362;
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d');
   g.drawImage(imgLimon, 0, 0);
-  const esLimon = s.id === 'limon'; // en limón el logo ya está bien: solo repintamos las cajas de sabor
+  if (s.id === 'limon') return c; // limón es la foto real: no se toca
 
-  // a) Cambiar el amarillo del "LO" del logo por el color de la fruta
-  if (!esLimon) teñirAmarillo(g, 0, 0, w, Math.round(380 * k), s.c1);
-
-  // b) Tapar las dos cajas de sabor y pintarlas de nuevo (siguen la curva de la botella)
-  const forma = () => {
-    g.beginPath();
-    g.moveTo(2 * k, 397 * k);
-    g.quadraticCurveTo(180 * k, 418 * k, 358 * k, 394 * k);
-    g.lineTo(358 * k, 497 * k);
-    g.quadraticCurveTo(180 * k, 514 * k, 2 * k, 502 * k);
-    g.closePath();
-  };
-  g.save(); forma(); g.clip();
-  g.fillStyle = s.c2; g.fillRect(0, 380 * k, w, 150 * k);
-  g.fillStyle = s.c1; g.fillRect(0, 380 * k, 180 * k, 150 * k);
-  // sombreado suave como en la foto (más oscuro en los bordes)
+  // a) El "LO" del logo, del color de la fruta
+  teñirAmarillo(g, 0, 0, w, Math.round(400 * k), s.c1);
+  // b) Borrar "LIMÓN • FLOR DE SAÚCO" con el negro de la etiqueta y escribir el sabor nuevo
+  const muestra = g.getImageData(Math.round(12 * k), Math.round(470 * k), 4, 4).data;
+  g.fillStyle = `rgb(${muestra[0]},${muestra[1]},${muestra[2]})`;
+  g.fillRect(6 * k, LINEA_SABOR.y1 * k, 350 * k, (LINEA_SABOR.y2 - LINEA_SABOR.y1) * k);
+  // sombreado suave de los bordes (la botella es redonda)
   const sombra = g.createLinearGradient(0, 0, w, 0);
-  sombra.addColorStop(0, 'rgba(0,0,0,.28)'); sombra.addColorStop(0.25, 'rgba(0,0,0,0)');
-  sombra.addColorStop(0.75, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,.3)');
-  g.fillStyle = sombra; g.fillRect(0, 380 * k, w, 150 * k);
-  // línea discontinua de corte
-  g.setLineDash([5 * k, 4 * k]); g.lineWidth = 2 * k; g.strokeStyle = '#111';
-  g.beginPath(); g.moveTo(180 * k, 380 * k); g.lineTo(180 * k, 530 * k); g.stroke();
-  g.restore();
-  textoEnCaja(g, s.fruta, 92 * k, 455 * k, 145 * k, 40 * k, esClaro(s.c1) ? '#111' : '#f4f1e8');
-  textoEnCaja(g, s.toque, 268 * k, 452 * k, 145 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
+  sombra.addColorStop(0, 'rgba(0,0,0,.35)'); sombra.addColorStop(0.2, 'rgba(0,0,0,0)');
+  sombra.addColorStop(0.8, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,.35)');
+  g.fillStyle = sombra; g.fillRect(0, LINEA_SABOR.y1 * k, w, (LINEA_SABOR.y2 - LINEA_SABOR.y1) * k);
+  lineaSabor(g, s, 181 * k, LINEA_SABOR.centro * k, LINEA_SABOR.ancho * k, 43 * k);
   return c;
 }
 
-// Si hay mockup propio del sabor en js/etiquetas.js, se usa; si no, se genera
+// Si hay mockup propio del sabor en etiquetas.js, se usa; si no, se genera
 function etiquetaDe(s) {
   if (!etiquetasListas[s.id]) {
     const propia = s.id !== 'limon' && window.ETIQUETAS[s.id];
@@ -619,7 +617,7 @@ function dibujarEtiqueta() {
   const w = lienzoFrente.width, h = lienzoFrente.height;
   ctxFrente.drawImage(base, 0, 0, w, h);
   if (nombre) {
-    const x = w * 0.40, y = h * 0.938, ancho = w * 0.52;
+    const x = w * 0.465, y = h * 0.952, ancho = w * 0.4;
     let tam = h * 0.042;
     ctxFrente.textAlign = 'left'; ctxFrente.textBaseline = 'alphabetic';
     ctxFrente.font = `${tam}px "Permanent Marker"`;
@@ -799,9 +797,9 @@ render.setAnimationLoop(() => {
 });
 
 /* ---------- 10b. FOTO DEL MOCKUP DE CADA SABOR ----------
-   La etiqueta de la web se recortó de esta misma foto (x 332, y 698, 362 × 620 px).
+   La etiqueta de la web se recortó de esta misma foto (x 362, y 600, 362 × 640 px).
    Para cada sabor: teñimos lo amarillo (chapa y "LO") y pegamos encima
-   la franja de las cajas de sabor ya repintada, en su sitio exacto. */
+   la línea de sabores ya repintada, en su sitio exacto. */
 const imgFoto = document.getElementById('foto-mockup');
 const fotoOriginal = new Image();
 fotoOriginal.onload = () => fuentesListas && actualizarFoto(saborActual);
@@ -814,10 +812,11 @@ function fotoDe(s) {
     c.width = fotoOriginal.naturalWidth; c.height = fotoOriginal.naturalHeight;
     const g = c.getContext('2d');
     g.drawImage(fotoOriginal, 0, 0);
-    const k = c.width / 1025;
+    const k = c.width / 1086;
     if (s.id !== 'limon') teñirAmarillo(g, 0, 0, c.width, c.height, s.c1);
     const base = etiquetaDe(s), e = base.width / 362;
-    g.drawImage(base, 0, 380 * e, base.width, 150 * e, 332 * k, (698 + 380) * k, 362 * k, 150 * k);
+    // pegamos solo la línea de sabores (y 440-520 de la etiqueta) en su sitio de la foto
+    g.drawImage(base, 0, 440 * e, base.width, 80 * e, 362 * k, (600 + 440) * k, 362 * k, 80 * k);
     fotos[s.id] = c.toDataURL('image/jpeg', 0.9);
   }
   return fotos[s.id];
