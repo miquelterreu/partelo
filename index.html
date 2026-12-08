@@ -54,7 +54,7 @@
           <button id="partir" class="partir" hidden>✂ Pártelo 2+2</button>
         </div>
         <div class="selector" id="selector" aria-label="Sabores"></div>
-        <p class="hero-claim"><strong>Lo bueno se parte</strong><span id="aviso">Limón y Flor de saúco</span> · Spritz elaborado con cava · 330 ml · 6,5 % vol.</p>
+        <p class="hero-claim"><strong>Lo bueno se parte</strong><span id="aviso">Limón + Flor de saúco</span> · Spritz elaborado con cava · 330 ml · 6,5 % vol.</p>
       </div>
       <label class="partelo-con">
         PÁRTELO CON:
@@ -96,8 +96,8 @@
   <section id="packaging">
     <div class="contenedor packaging aparece">
       <figure>
-        <img src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón y Flor de saúco" loading="lazy">
-        <figcaption>Mockup · Botellín 330 ml · Limón y Flor de saúco</figcaption>
+        <img src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón + Flor de saúco" loading="lazy">
+        <figcaption>Mockup · Botellín 330 ml · Limón + Flor de saúco</figcaption>
       </figure>
       <div>
         <span class="etiqueta-seccion">03 · Packaging</span>
@@ -341,7 +341,7 @@ function pintarCarton(s) {
   der.g.font = '600 44px Inter'; der.g.fillStyle = '#f4f1e8';
   der.g.fillText('4 × 330 ml', 420, 140);
   der.g.fillStyle = '#bdbab0'; der.g.font = '400 38px Inter';
-  der.g.fillText(`${s.fruta} y ${s.toque}`, 420, 215);
+  der.g.fillText(`${s.fruta} + ${s.toque}`, 420, 215);
   der.g.fillText('Se parte en 2 + 2', 420, 275);
 
   base(lado);
@@ -445,12 +445,12 @@ function crearEtiqueta(s) {
   c.width = w; c.height = h;
   const g = c.getContext('2d');
   g.drawImage(imgLimon, 0, 0);
-  if (s.id === 'limon') return c;
+  const esLimon = s.id === 'limon'; // en limón el logo ya está bien: solo repintamos las cajas de sabor
 
   // a) Cambiar el amarillo del "LO" del logo por el color de la fruta
   const zona = g.getImageData(0, 0, w, Math.round(380 * k));
   const d = zona.data, [nr, ng, nb] = aRGB(s.c1);
-  for (let i = 0; i < d.length; i += 4) {
+  for (let i = 0; !esLimon && i < d.length; i += 4) {
     const r = d[i], gg = d[i + 1], b = d[i + 2];
     const max = Math.max(r, gg, b), min = Math.min(r, gg, b);
     const sat = max ? (max - min) / max : 0;
@@ -483,7 +483,7 @@ function crearEtiqueta(s) {
   g.beginPath(); g.moveTo(180 * k, 380 * k); g.lineTo(180 * k, 530 * k); g.stroke();
   g.restore();
   textoEnCaja(g, s.fruta, 92 * k, 455 * k, 158 * k, 40 * k, esClaro(s.c1) ? '#111' : '#f4f1e8');
-  textoEnCaja(g, 'y ' + s.toque, 268 * k, 452 * k, 158 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
+  textoEnCaja(g, s.toque, 268 * k, 452 * k, 158 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
   return c;
 }
 
@@ -535,7 +535,7 @@ function texturaTrasera(s) {
   g.fillStyle = '#f4f1e8'; g.font = '600 46px Inter';
   g.fillText("Uno pa' ti, uno pa' mí.", 700, 740);
   g.font = '400 36px Inter'; g.fillStyle = '#bdbab0';
-  g.fillText(`${s.fruta} y ${s.toque} · Spritz elaborado con cava DO`, 700, 830);
+  g.fillText(`${s.fruta} + ${s.toque} · Spritz elaborado con cava DO`, 700, 830);
   g.fillText('Bodegas López Morenas · Almendralejo, Extremadura', 700, 885);
   g.fillText('Servir muy frío · +18 · Bebe con moderación', 700, 990);
   const t = new THREE.CanvasTexture(c);
@@ -563,7 +563,7 @@ function elegirSabor(s) {
   asaMat[1].color.set(s.c2);
   document.documentElement.style.setProperty('--sabor', s.c1);
   document.documentElement.style.setProperty('--sabor-2', s.c2);
-  aviso.textContent = `${s.fruta} y ${s.toque}`;
+  aviso.textContent = `${s.fruta} + ${s.toque}`;
   selector.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
   if (fuentesListas) {
     traseraMat.map?.dispose();
@@ -580,7 +580,7 @@ SABORES.forEach(s => {
   b.dataset.id = s.id;
   b.style.setProperty('--c1', s.c1);
   b.style.setProperty('--c2', s.c2);
-  b.title = b.ariaLabel = `${s.fruta} y ${s.toque}`;
+  b.title = b.ariaLabel = `${s.fruta} + ${s.toque}`;
   b.onclick = () => elegirSabor(s);
   selector.appendChild(b);
 
@@ -590,7 +590,7 @@ SABORES.forEach(s => {
   t.innerHTML = `
     <div class="sabor-colores">
       <div style="background:${s.c1};color:${esClaro(s.c1) ? '#111' : '#f4f1e8'}">${s.fruta}</div>
-      <div style="background:${s.c2};color:${esClaro(s.c2) ? '#111' : '#f4f1e8'}">y ${s.toque}</div>
+      <div style="background:${s.c2};color:${esClaro(s.c2) ? '#111' : '#f4f1e8'}">${s.toque}</div>
     </div>
     <div class="sabor-pie"><span>${s.fruta} + ${s.toque}</span><span>Ver en 3D ↑</span></div>`;
   t.onclick = () => { elegirSabor(s); window.scrollTo({ top: 0, behavior: 'smooth' }); };
