@@ -363,9 +363,10 @@ const asaMat = [
 // Asa central de cartón con agujero para la mano (una por mitad)
 function crearAsa(material) {
   const f = new THREE.Shape();
-  f.moveTo(-LADO + 0.05, 0); f.lineTo(LADO - 0.05, 0); f.lineTo(LADO - 0.05, 4.3);
+  const pie = BANDEJA_ALTO - 0.05; // el asa empieza encima de la bandeja (si no, parpadea al chocar con el cartón)
+  f.moveTo(-LADO + 0.05, pie); f.lineTo(LADO - 0.05, pie); f.lineTo(LADO - 0.05, 4.3);
   f.quadraticCurveTo(LADO - 0.05, 5.3, 1.1, 5.3); f.lineTo(-1.1, 5.3);
-  f.quadraticCurveTo(-LADO + 0.05, 5.3, -LADO + 0.05, 4.3); f.lineTo(-LADO + 0.05, 0);
+  f.quadraticCurveTo(-LADO + 0.05, 5.3, -LADO + 0.05, 4.3); f.lineTo(-LADO + 0.05, pie);
   const agujero = new THREE.Path();
   agujero.absellipse(0, 4.7, 0.8, 0.24, 0, Math.PI * 2, false, 0);
   f.holes.push(agujero);
@@ -392,7 +393,7 @@ function crearMitad(lado) {
   mitad.add(lateral);
   // Asa en el borde interior, del color de una de las dos mitades del sabor
   const asa = crearAsa(asaMat[lado < 0 ? 0 : 1]);
-  asa.position.x = lado * 0.03;
+  asa.position.x = lado * 0.035; // separada del borde de la bandeja para que no se solapen
   mitad.add(asa);
   // Dos botellines (delante y detrás)
   [-SEP, SEP].forEach(z => {

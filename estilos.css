@@ -80,7 +80,7 @@ h2 em { font-style: normal; color: var(--sabor); }
   position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -58%);
   font-family: var(--titulo); font-weight: 900;
-  font-size: 23vw; line-height: 1; letter-spacing: -.04em;
+  font-size: min(18.5vw, 34vh); line-height: 1; letter-spacing: -.04em; /* 18,5vw = cabe entero en el ancho de la pantalla */
   white-space: nowrap; user-select: none;
   color: var(--blanco);
   opacity: .95;
@@ -184,7 +184,7 @@ footer .contenedor { display: flex; justify-content: space-between; gap: 16px; f
 }
 @media (max-width: 600px) {
   .menu nav { display: none; }
-  .titulo-gigante { font-size: 25vw; transform: translate(-50%, -95%); }
+  .titulo-gigante { font-size: 18.5vw; transform: translate(-50%, -95%); }
   .hero-info { flex-direction: column; align-items: center; text-align: center; bottom: 20px; }
   .hero-claim { max-width: none; }
   .pista { display: none; }
