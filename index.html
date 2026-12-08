@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="estilos.css?v=4">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js"></script>
+  <script src="etiquetas.js?v=4"></script>
 </head>
 <body>
 
@@ -96,7 +96,7 @@
   <section id="packaging">
     <div class="contenedor packaging aparece">
       <figure>
-        <img src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón + Flor de saúco" loading="lazy">
+        <img id="foto-mockup" src="mockup-limon.jpg" alt="Mockup del botellín de PÁRTELO sabor Limón + Flor de saúco" loading="lazy">
         <figcaption>Mockup · Botellín 330 ml · Limón + Flor de saúco</figcaption>
       </figure>
       <div>
@@ -482,8 +482,8 @@ function crearEtiqueta(s) {
   g.setLineDash([5 * k, 4 * k]); g.lineWidth = 2 * k; g.strokeStyle = '#111';
   g.beginPath(); g.moveTo(180 * k, 380 * k); g.lineTo(180 * k, 530 * k); g.stroke();
   g.restore();
-  textoEnCaja(g, s.fruta, 92 * k, 455 * k, 158 * k, 40 * k, esClaro(s.c1) ? '#111' : '#f4f1e8');
-  textoEnCaja(g, s.toque, 268 * k, 452 * k, 158 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
+  textoEnCaja(g, s.fruta, 92 * k, 455 * k, 145 * k, 40 * k, esClaro(s.c1) ? '#111' : '#f4f1e8');
+  textoEnCaja(g, s.toque, 268 * k, 452 * k, 145 * k, 40 * k, esClaro(s.c2) ? '#111' : '#f4f1e8');
   return c;
 }
 
@@ -678,6 +678,28 @@ render.setAnimationLoop(() => {
   render.render(escena, camara);
 });
 
+/* ---------- 10b. FOTO DEL MOCKUP SIN LA "Y" ----------
+   La etiqueta de la web se recortó de esta misma foto. Copiamos encima
+   la franja de las cajas de sabor ya repintada (sin "Y"), en su sitio exacto. */
+function retocarFoto() {
+  const img = document.getElementById('foto-mockup');
+  const foto = new Image();
+  foto.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = foto.naturalWidth; c.height = foto.naturalHeight;
+      const g = c.getContext('2d');
+      g.drawImage(foto, 0, 0);
+      const base = etiquetaDe(SABORES[0]);         // etiqueta de limón sin "Y" (y sin nombre)
+      const k = foto.naturalWidth / 1025, e = base.width / 362;
+      // recorte original: x 332, y 698, 362 × 620 px; las cajas están entre y 380 y 530 de la etiqueta
+      g.drawImage(base, 0, 380 * e, base.width, 150 * e, 332 * k, (698 + 380) * k, 362 * k, 150 * k);
+      img.src = c.toDataURL('image/jpeg', 0.92);
+    } catch (err) { /* abierta con doble clic: el navegador no deja retocar la foto */ }
+  };
+  foto.src = img.getAttribute('src');
+}
+
 /* ---------- 11. ARRANQUE ---------- */
 // Esperamos a las fuentes para que los textos de etiquetas y cartón salgan bien
 Promise.all([
@@ -686,7 +708,7 @@ Promise.all([
   document.fonts.load('600 40px Inter'),
   document.fonts.load('40px "Permanent Marker"'),
 ]).finally(() => {
-  imgLimon.onload = () => { fuentesListas = true; elegirSabor(saborActual); };
+  imgLimon.onload = () => { fuentesListas = true; elegirSabor(saborActual); retocarFoto(); };
   imgLimon.src = window.ETIQUETAS.limon;
 });
 elegirSabor(SABORES[0]);
