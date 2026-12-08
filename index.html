@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=7">
+  <link rel="stylesheet" href="estilos.css?v=8">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=7"></script>
+  <script src="etiquetas.js?v=8"></script>
 </head>
 <body>
 
@@ -57,10 +57,6 @@
         <div class="selector" id="selector" aria-label="Sabores"></div>
         <p class="hero-claim"><strong>Lo bueno se parte</strong><span id="aviso">Limón + Flor de saúco</span> · Spritz elaborado con cava · <span id="formato">330 ml</span> · 6,5 % vol.</p>
       </div>
-      <label class="partelo-con">
-        PÁRTELO CON:
-        <input id="nombre" type="text" maxlength="14" placeholder="Lucía" autocomplete="off">
-      </label>
       <p class="pista">↻ Arrastra para girar</p>
     </div>
   </section>
@@ -112,9 +108,8 @@
         <ul class="lista">
           <li><strong>Logotipo partido.</strong> Tipografía gruesa en mayúsculas, legible desde lejos en el lineal, con el nombre en dos colores.</li>
           <li><strong>Sabores en dos colores.</strong> La fruta en su color y el toque en crema, separados por un punto entre dos líneas finas. Fondo siempre negro.</li>
-          <li><strong>"Pártelo con: ____".</strong> Un espacio en blanco para escribir el nombre de con quién lo compartes.</li>
           <li><strong>Tapón corona.</strong> Quita formalidad: se abre como una cerveza.</li>
-          <li><strong>Botella 750 ml para compartir.</strong> Misma estética negra, pero con collarín en el cuello del color del sabor, sabores en letra más grande y hueco para dos nombres.</li>
+          <li><strong>Botella 750 ml para compartir.</strong> Misma estética negra, pero con collarín en el cuello del color del sabor, sabores en letra más grande.</li>
           <li><strong>Pack de 4 que se parte.</strong> Se divide en dos mitades de 2+2 por la línea de corte: uno pa' ti, uno pa' mí. Pruébalo arriba en 3D.</li>
         </ul>
       </div>
@@ -420,7 +415,7 @@ vistaPack.add(mitadIzq, mitadDer);
 /* ---------- 5b. VISTA 3: BOTELLA 750 ML ----------
    Misma estética negra, pero con 3 detalles para destacar:
    1) collarín en el cuello del color del sabor, 2) franja de sabores más grande
-   y 3) hueco para DOS nombres (es la botella para compartir). */
+   y 3) texto "PARA COMPARTIR" en el collarín. */
 const vistaGrande = new THREE.Group();
 vistaGrande.visible = false;
 escena.add(vistaGrande);
@@ -483,20 +478,6 @@ function dibujar750(s, base) {
   lineaSabor(g, s, W / 2, 800, 640, 66);
   g.fillStyle = '#f4f1e8'; g.font = '400 40px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('750 ml · 6,5 % vol.', W / 2, 935);
-  // Hueco para DOS nombres
-  g.fillStyle = '#f4f1e8';
-  g.beginPath(); g.roundRect(170, 975, 660, 95, 22); g.fill();
-  g.fillStyle = '#111'; g.font = '800 34px Archivo'; g.textAlign = 'left';
-  g.fillText('PÁRTELO CON:', 195, 1023);
-  g.strokeStyle = '#111'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(460, 1040); g.lineTo(625, 1040); g.moveTo(660, 1040); g.lineTo(805, 1040); g.stroke();
-  g.font = '800 34px Archivo'; g.fillText('+', 633, 1023);
-  if (nombre) {
-    let tam = 44;
-    g.font = `${tam}px "Permanent Marker"`;
-    while (g.measureText(nombre).width > 160 && tam > 14) { tam -= 1; g.font = `${tam}px "Permanent Marker"`; }
-    g.fillStyle = '#1b2a8c'; g.fillText(nombre, 463, 1030);
-  }
   tex750.needsUpdate = true;
 
   // Collarín: color de la fruta, texto repetido y líneas de corte
@@ -590,13 +571,16 @@ function crearEtiqueta(s) {
   sombra.addColorStop(0.8, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,.35)');
   g.fillStyle = sombra; g.fillRect(0, LINEA_SABOR.y1 * k, w, (LINEA_SABOR.y2 - LINEA_SABOR.y1) * k);
   lineaSabor(g, s, 181 * k, LINEA_SABOR.centro * k, LINEA_SABOR.ancho * k, 43 * k);
+  // c) Quitar la caja "PÁRTELO CON: ____": la tapamos con trozos del negro de la etiqueta
+  //    (copiados de la misma columna, así se mantienen las gotas y la sombra de la botella)
+  for (let y = 574; y < 640; y += 14) g.drawImage(c, 0, 522 * k, w, 14 * k, 0, y * k, w, 14 * k);
   return c;
 }
 
 // Si hay mockup propio del sabor en etiquetas.js, se usa; si no, se genera
 function etiquetaDe(s) {
   if (!etiquetasListas[s.id]) {
-    const propia = s.id !== 'limon' && window.ETIQUETAS[s.id];
+    const propia = false; // todas se generan igual (sin caja del nombre)
     if (propia) {
       const img = new Image();
       img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); etiquetasListas[s.id] = c; dibujarEtiqueta(); };
@@ -608,24 +592,15 @@ function etiquetaDe(s) {
   return etiquetasListas[s.id];
 }
 
-// Pinta la etiqueta activa + el nombre de "PÁRTELO CON"
+// Pinta la etiqueta activa
 function dibujarEtiqueta() {
   if (!imgLimon.naturalWidth) return;
   const base = etiquetaDe(saborActual);
   if (!base) return;
   const w = lienzoFrente.width, h = lienzoFrente.height;
   ctxFrente.drawImage(base, 0, 0, w, h);
-  if (nombre) {
-    const x = w * 0.465, y = h * 0.952, ancho = w * 0.4;
-    let tam = h * 0.042;
-    ctxFrente.textAlign = 'left'; ctxFrente.textBaseline = 'alphabetic';
-    ctxFrente.font = `${tam}px "Permanent Marker"`;
-    while (ctxFrente.measureText(nombre).width > ancho && tam > 8) { tam -= 1; ctxFrente.font = `${tam}px "Permanent Marker"`; }
-    ctxFrente.fillStyle = '#1b2a8c'; // tinta de rotulador azul
-    ctxFrente.fillText(nombre, x, y);
-  }
   texFrente.needsUpdate = true;
-  dibujar750(saborActual, base); // la botella de 750 ml usa el mismo nombre y sabor
+  dibujar750(saborActual, base); // la botella de 750 ml usa el mismo sabor
 }
 
 // Contraetiqueta (detrás)
@@ -650,11 +625,6 @@ function texturaTrasera(s) {
   return t;
 }
 
-document.getElementById('nombre').addEventListener('input', e => {
-  nombre = e.target.value;
-  dibujarEtiqueta();
-  girarAlFrente();
-});
 
 /* ---------- 7. SELECTOR DE SABORES ---------- */
 const selector = document.getElementById('selector');
@@ -814,8 +784,8 @@ function fotoDe(s) {
     const k = c.width / 1086;
     if (s.id !== 'limon') teñirAmarillo(g, 0, 0, c.width, c.height, s.c1);
     const base = etiquetaDe(s), e = base.width / 362;
-    // pegamos solo la línea de sabores (y 440-520 de la etiqueta) en su sitio de la foto
-    g.drawImage(base, 0, 440 * e, base.width, 80 * e, 362 * k, (600 + 440) * k, 362 * k, 80 * k);
+    // pegamos la parte de abajo de la etiqueta (sabores y sin caja del nombre) en su sitio de la foto
+    g.drawImage(base, 0, 440 * e, base.width, 200 * e, 362 * k, (600 + 440) * k, 362 * k, 200 * k);
     fotos[s.id] = c.toDataURL('image/jpeg', 0.9);
   }
   return fotos[s.id];
