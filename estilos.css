@@ -213,3 +213,14 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
 @media (max-width: 600px) {
   .vistas { justify-content: center; }
 }
+
+/* ---------- Versión 3: sabores junto a la foto y descargas ---------- */
+.selector-foto { margin-top: 14px; }
+.descargas { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.descargas a {
+  text-decoration: none; font: 700 .78rem var(--titulo); text-transform: uppercase; letter-spacing: .04em;
+  padding: 8px 14px; border-radius: 999px; border: 1.5px dashed var(--sabor); color: var(--sabor);
+  transition: background .2s, color .2s;
+}
+.descargas a:hover { background: var(--sabor); color: var(--negro); }
+#foto-mockup { transition: opacity .3s; }
