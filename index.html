@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=9">
+  <link rel="stylesheet" href="estilos.css?v=12">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=9"></script>
+  <script src="etiquetas.js?v=12"></script>
 </head>
 <body>
 
@@ -33,6 +33,8 @@
       <a href="#concepto">Concepto</a>
       <a href="#sabores">Sabores</a>
       <a href="#packaging">Packaging</a>
+      <a href="#gama">Gama</a>
+      <a href="#momento">Momentos</a>
       <a href="#formatos">Formatos</a>
     </nav>
   </header>
@@ -118,10 +120,60 @@
 
   <hr class="corte">
 
+  <!-- LA GAMA: todas las piezas de cada sabor (galería) -->
+  <section id="gama">
+    <div class="contenedor aparece">
+      <span class="etiqueta-seccion">04 · La gama</span>
+      <h2>4 sabores,<br><em>3 formatos</em></h2>
+      <p class="intro">Cada sabor tiene botellín, botella de 750 ml y pack de 4 que se parte, con la misma etiqueta negra. Elige un sabor y toca una pieza para verla en grande.</p>
+      <div class="gama-pestanas" id="gama-pestanas" role="tablist" aria-label="Sabores de la gama"></div>
+      <div class="gama-galeria" id="gama-galeria"></div>
+      <div class="gama-pie">
+        <a class="gama-bajar" id="gama-bajar" download>⬇ Hoja resumen del sabor</a>
+        <p class="aviso-18">+18 | El vino solo se disfruta con moderación</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visor: la pieza en grande -->
+  <dialog class="visor" id="visor">
+    <button class="visor-cerrar" id="visor-cerrar" aria-label="Cerrar">✕</button>
+    <img id="visor-img" alt="">
+    <p id="visor-texto"></p>
+  </dialog>
+
+  <hr class="corte">
+
+  <!-- EN SU MOMENTO: fotos de ambiente (cómo se vería la campaña) -->
+  <section id="momento">
+    <div class="contenedor aparece">
+      <span class="etiqueta-seccion">05 · En su momento</span>
+      <h2>Hecho para<br><em>compartir</em></h2>
+      <p class="intro">La terraza, la previa, el cubo lleno de hielo. PÁRTELO se abre con amigos y se parte entre dos.</p>
+      <!-- Cada fila reparte el ancho según la forma de la foto (--r = ancho / alto), así todas tienen la misma altura -->
+      <div class="momentos">
+        <div class="fila">
+          <figure style="--r:1.5"><img src="ambiente-1-terraza.jpg" alt="Grupo de amigos en una terraza con un pack de 4 PÁRTELO de limón partido en dos" loading="lazy"></figure>
+          <figure style="--r:0.667"><img src="ambiente-3-abridor.jpg" alt="Botellín de PÁRTELO de limón abriéndose con un abridor bajo el sol" loading="lazy"></figure>
+        </div>
+        <div class="fila">
+          <figure style="--r:0.667"><img src="ambiente-4-pack-cielo.jpg" alt="Mano sujetando un pack de 4 PÁRTELO de naranja y maracuyá contra el cielo" loading="lazy"></figure>
+          <figure style="--r:1.5"><img src="ambiente-2-cubo.jpg" alt="Cubo con hielo y los cuatro sabores de PÁRTELO" loading="lazy"></figure>
+        </div>
+      </div>
+      <div class="gama-pie">
+        <p class="nota-ia">Recreación visual de la campaña (imágenes generadas con IA).</p>
+        <p class="aviso-18">+18 | El vino solo se disfruta con moderación</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="corte">
+
   <!-- FORMATOS Y PRECIOS -->
   <section id="formatos">
     <div class="contenedor aparece">
-      <span class="etiqueta-seccion">04 · Formatos</span>
+      <span class="etiqueta-seccion">06 · Formatos</span>
       <h2>Precio de plan,<br><em>no de copa</em></h2>
       <div class="formatos">
         <div class="formato">
@@ -141,7 +193,7 @@
         </div>
       </div>
       <div class="kit">
-        <div><b>Kit Pártelo en Casa</b><br>2 botellas de 750 ml + 2 vasos + 1 rotulador. Para regalar.</div>
+        <div><b>Kit Pártelo en Casa</b><br>2 botellas de 750 ml + 2 vasos + 1 abridor. Para regalar.</div>
         <span class="precio" style="color:inherit;font-size:2rem">14,99 €</span>
       </div>
     </div>
@@ -467,7 +519,20 @@ function dibujar750(s, base) {
   // Labios + logo: los mismos de la etiqueta del botellín (con el "LO" del color del sabor)
   if (base) {
     const alto = 700 / 724 * 600; // labios + logo: los 350 px de arriba de la etiqueta
-    g.drawImage(base, 0, 0, base.width, base.height * 350 / 640, (W - 600) / 2, 20, 600, alto);
+    // Recortamos desde un poco más abajo (sin el cristal de arriba) y fundimos los bordes con el negro,
+    // así la foto no parece un rectángulo pegado
+    const desde = base.height * 40 / 640, hasta = base.height * 350 / 640;
+    const x0 = (W - 600) / 2, y0 = 20, alto2 = alto * (hasta - desde) / hasta;
+    g.drawImage(base, 0, desde, base.width, hasta - desde, x0, y0, 600, alto2);
+    const fundir = (x1, y1, x2, y2, rx, ry, rw, rh) => {
+      const gr = g.createLinearGradient(x1, y1, x2, y2);
+      gr.addColorStop(0, '#111'); gr.addColorStop(1, 'rgba(17,17,17,0)');
+      g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+    };
+    fundir(0, y0, 0, y0 + 110, x0 - 2, y0 - 2, 604, 112);                          // arriba
+    fundir(0, y0 + alto2, 0, y0 + alto2 - 110, x0 - 2, y0 + alto2 - 110, 604, 112); // abajo
+    fundir(x0, 0, x0 + 30, 0, x0 - 2, y0, 32, alto2);                               // izquierda (fino: no tapa el logo)
+    fundir(x0 + 600, 0, x0 + 570, 0, x0 + 570, y0, 32, alto2);                      // derecha
   }
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#f4f1e8'; g.font = '600 40px Inter';
@@ -540,9 +605,9 @@ function teñirAmarillo(g, x, y, w, h, hex) {
 const LINEA_SABOR = { y1: 446, y2: 512, centro: 481, ancho: 330 };
 const CREMA = '#ece6d6'; // color del "toque", igual que "FLOR DE SAÚCO" en el mockup
 
-// Escribe "FRUTA • TOQUE": la fruta en su color, el punto y el toque en crema
+// Escribe "FRUTA — TOQUE": la fruta en su color, una raya en crema y el toque en su color
 function lineaSabor(g, s, cx, cy, anchoMax, tam) {
-  const partes = [[s.fruta.toUpperCase(), s.c1], ['  •  ', CREMA], [s.toque.toUpperCase(), s.c2t || s.c2]]; // el toque en su color
+  const partes = [[s.fruta.toUpperCase(), s.c1], ['  —  ', CREMA], [s.toque.toUpperCase(), s.c2t || s.c2]]; // el toque en su color
   const medir = () => partes.reduce((t, [txt]) => t + g.measureText(txt).width, 0);
   g.font = `800 ${tam}px Archivo`;
   while (medir() > anchoMax && tam > 8) { tam -= 1; g.font = `800 ${tam}px Archivo`; }
@@ -822,6 +887,72 @@ elegirSabor(SABORES[0]);
 // Las secciones aparecen suavemente al hacer scroll
 const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: 0.15 });
 document.querySelectorAll('.aparece').forEach(el => obs.observe(el));
+</script>
+<!-- =========================================================
+     LA GAMA: pestañas por sabor + galería + visor
+     ========================================================= -->
+<script>
+(() => {
+  // Los 4 sabores (mismos colores que el resto de la web)
+  const SABORES = [
+    { id: 'limon',   nombre: 'Limón + Flor de saúco',  c1: '#e4df2c', c2: '#ede5c4' },
+    { id: 'naranja', nombre: 'Naranja + Maracuyá',     c1: '#f28c28', c2: '#f6c445' },
+    { id: 'pomelo',  nombre: 'Pomelo + Frutos rojos',  c1: '#f47c7c', c2: '#e8476b' },
+    { id: 'manzana', nombre: 'Manzana verde + Piña',   c1: '#9ccc3c', c2: '#f5d33d' }
+  ];
+  // Las piezas de cada sabor: archivo y texto que se enseña
+  const PIEZAS = [
+    ['botellin.png',        'Botellín 330 ml'],
+    ['botellin-detras.png', 'Botellín · por detrás'],
+    ['botella-750.png',     'Botella 750 ml'],
+    ['etiqueta.jpg',        'Etiqueta 330 ml'],
+    ['pack-4.png',          'Pack de 4'],
+    ['pack-partido.png',    'Pack partido 2+2'],
+    ['pack-detras.png',     'Pack · por detrás'],
+    ['contraetiqueta.png',  'Contraetiqueta'],
+    ['carton.png',          'Cartón del pack, desplegado']
+  ];
+  const ruta = (id, archivo) => `gama-${id}-${archivo}`;
+  const pestanas = document.getElementById('gama-pestanas');
+  const galeria = document.getElementById('gama-galeria');
+  const bajar = document.getElementById('gama-bajar');
+  const visor = document.getElementById('visor');
+
+  // 1. Pintar las piezas de un sabor
+  function mostrar(s) {
+    pestanas.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === s.id));
+    galeria.style.setProperty('--g1', s.c1);
+    galeria.innerHTML = PIEZAS.map(([archivo, texto], i) => `
+      <button class="pieza${archivo === 'carton.png' ? ' ancha' : ''}" data-src="${ruta(s.id, archivo)}" data-texto="${texto} · ${s.nombre}">
+        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+        <img src="${ruta(s.id, archivo)}" alt="${texto}, sabor ${s.nombre}" loading="lazy">
+        <span class="nombre">${texto}</span>
+      </button>`).join('');
+    bajar.href = ruta(s.id, 'hoja.jpg');
+    bajar.download = `partelo-gama-${s.id}.jpg`;
+  }
+
+  // 2. Crear una pestaña por sabor
+  SABORES.forEach(s => {
+    const b = document.createElement('button');
+    b.role = 'tab'; b.dataset.id = s.id; b.textContent = s.nombre;
+    b.style.setProperty('--c1', s.c1); b.style.setProperty('--c2', s.c2);
+    b.addEventListener('click', () => mostrar(s));
+    pestanas.appendChild(b);
+  });
+  mostrar(SABORES[0]);
+
+  // 3. Visor: al tocar una pieza se abre en grande
+  galeria.addEventListener('click', e => {
+    const p = e.target.closest('.pieza'); if (!p) return;
+    document.getElementById('visor-img').src = p.dataset.src;
+    document.getElementById('visor-img').alt = p.dataset.texto;
+    document.getElementById('visor-texto').textContent = p.dataset.texto;
+    visor.showModal();
+  });
+  document.getElementById('visor-cerrar').addEventListener('click', () => visor.close());
+  visor.addEventListener('click', e => { if (e.target === visor) visor.close(); }); // tocar fuera cierra
+})();
 </script>
 </body>
 </html>
