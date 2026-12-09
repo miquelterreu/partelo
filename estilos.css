@@ -207,7 +207,7 @@ footer .contenedor { display: flex; justify-content: space-between; gap: 16px; f
 /* 5. MÓVIL */
 @media (max-width: 860px) {
   .pista { display: none; }
-  .claves, .formatos { grid-template-columns: 1fr; }
+  .claves, .formatos, .ficha-accion, .fases { grid-template-columns: 1fr; }
   .sabores { grid-template-columns: 1fr 1fr; }
   .packaging { grid-template-columns: 1fr; }
 }
@@ -314,3 +314,54 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
 .momentos figure:hover img { transform: scale(1.04); }
 .nota-ia { font-size: .8rem; color: var(--gris); }
 @media (max-width: 600px) { .momentos .fila { flex-direction: column; } .momentos figure { flex: none; } .momentos img { height: auto; } }
+
+/* ---------- Versión 3: precio, acción de comunicación y elección ---------- */
+.formato { position: relative; }
+.litro { font: 700 .9rem var(--titulo); color: var(--blanco); }
+.sello { position: absolute; top: -12px; left: 24px; background: var(--sabor); color: var(--negro); font: 800 .7rem var(--titulo); text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; }
+.subtitulo { font: 900 1.2rem var(--titulo); text-transform: uppercase; margin: 3rem 0 1rem; }
+.claves-pequenas { margin-top: 0; }
+.claves-pequenas .clave b { font-size: 1.5rem; }
+.argumentos { list-style: none; counter-reset: arg; display: grid; gap: 14px; }
+.argumentos li { counter-increment: arg; position: relative; padding: 22px 22px 22px 76px; background: var(--negro-2); border-radius: 18px; color: #bdbab0; }
+.argumentos li::before { content: counter(arg); position: absolute; left: 22px; top: 16px; font: 900 2.4rem var(--titulo); color: var(--sabor); line-height: 1; }
+.argumentos b { color: var(--blanco); display: block; margin-bottom: 4px; }
+
+.ficha-accion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 2rem 0; }
+.ficha-accion div { border-top: 2px dashed var(--sabor); padding-top: 14px; }
+.ficha-accion span { font: 800 .75rem var(--titulo); text-transform: uppercase; letter-spacing: .12em; color: var(--sabor); }
+.ficha-accion p { color: #bdbab0; font-size: .95rem; margin-top: 6px; }
+.fases { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.fase { background: var(--negro-2); border-radius: 18px; padding: 26px; }
+.fase span { font: 800 .75rem var(--titulo); text-transform: uppercase; letter-spacing: .12em; color: var(--gris); }
+.fase h3 { font: 900 1.25rem/1.15 var(--titulo); margin: 6px 0 8px; }
+.fase p { color: #bdbab0; font-size: .95rem; }
+
+.cta-juego, .otra-propuesta {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  margin-top: 2rem; padding: 26px 28px; border-radius: 22px; text-decoration: none;
+  transition: transform .25s;
+}
+.cta-juego:hover, .otra-propuesta:hover { transform: translateY(-4px); }
+.cta-juego { background: var(--sabor); color: var(--negro); }
+.cta-juego-texto { color: rgba(10,10,10,.75); }
+.cta-juego-texto b { display: block; font: 900 1.4rem var(--titulo); color: var(--negro); text-transform: uppercase; }
+.cta-juego-boton { flex: none; background: var(--negro); color: var(--sabor); font: 900 1rem var(--titulo); text-transform: uppercase; padding: 14px 22px; border-radius: 999px; }
+.otra-propuesta { border: 2px dashed rgba(244,241,232,.3); color: var(--blanco); }
+.otra-propuesta span:first-child { font: 900 clamp(2rem, 6vw, 3.6rem)/1 var(--titulo); letter-spacing: -.01em; }
+.otra-propuesta small { display: block; font: 700 .75rem var(--texto); letter-spacing: .14em; text-transform: uppercase; color: var(--gris); margin-bottom: 6px; }
+.otra-propuesta .flecha { font: 800 1rem var(--titulo); text-transform: uppercase; }
+@media (max-width: 600px) {
+  .cta-juego { flex-direction: column; align-items: flex-start; }
+  .argumentos li { padding-left: 64px; }
+}
+/* En pantallas estrechas, las fichas y fases de la acción van en una sola columna
+   (esta regla va al final para que gane a las de arriba) */
+@media (max-width: 860px) {
+  .ficha-accion, .fases { grid-template-columns: 1fr; }
+}
+
+/* Foto del stand en la acción de comunicación */
+.foto-stand { margin-top: 2rem; }
+.foto-stand img { width: 100%; height: auto; border-radius: 22px; }
+.foto-stand figcaption { margin-top: 10px; color: var(--gris); font-size: .85rem; }

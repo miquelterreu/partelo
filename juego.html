@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>El Corte Perfecto · PÁRTELO</title>
+  <title>PÁRTELO JUSTO · el reto del stand</title>
   <meta name="description" content="Juego del stand de PÁRTELO: corta la fruta justo por el medio, en el 50,0 %.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
     /* =========================================================
-       EL CORTE PERFECTO · tótem digital del stand PÁRTELO
+       PÁRTELO JUSTO · tótem digital del stand PÁRTELO (Arenal Sound)
        1. Colores   2. Pantalla del tótem   3. Botella y láser
        4. Marcador y resultado   5. Pulsador   6. Animaciones
        ========================================================= */
@@ -210,8 +210,8 @@
 
   <main class="totem" id="totem">
     <header class="cabecera">
-      <div class="logo">PÁRTE<span>LO</span></div>
-      <h1>El corte<br><em>perfecto</em></h1>
+      <div class="logo">EL RETO DEL <span>STAND</span></div>
+      <h1>Pártelo<br><em>justo</em></h1>
       <p class="instruccion">Pulsa cuando el láser pase justo por el medio: <b>50,0 %</b></p>
     </header>
 
@@ -231,7 +231,7 @@
     <div class="marcador">
       <div class="porcentaje" id="porcentaje" aria-live="off">0,0 %</div>
       <p class="mensaje" id="mensaje" aria-live="polite">Gana si cortas entre el 48,5 % y el 51,5 %</p>
-      <p class="record">Mejor corte de hoy: <b id="record">—</b></p>
+      <p class="record">Mejor corte del día: <b id="record">—</b></p>
     </div>
 
     <div class="pulsador-zona">
@@ -413,13 +413,13 @@
       salpicar();
 
       if (gana) {
-        mensaje.innerHTML = (p === 50 ? '¡50,0 % CLAVADO!' : '¡Corte perfecto!') +
-          '<small>Has ganado. Enseña esta pantalla en el stand.</small>';
+        mensaje.innerHTML = (p === 50 ? '¡50,0 % CLAVADO!' : '¡Justo por la mitad!') +
+          '<small>Has ganado: te llenamos el vaso con el sabor que quieras.</small>';
         setTimeout(sonidoGana, 180);
       } else {
         const lado = p > 50 ? 'Te has pasado' : 'Te has quedado corto';
         mensaje.innerHTML = (dif < 6 ? '¡Uf, casi!' : 'Fallaste') +
-          `<small>${lado} por ${dif.toFixed(1).replace('.', ',')} puntos. Pásale el turno a tu amigo.</small>`;
+          `<small>${lado} por ${dif.toFixed(1).replace('.', ',')} puntos. Te llevas el vaso PÁRTELO x Arenal Sound.</small>`;
         setTimeout(sonidoPierde, 160);
       }
 
