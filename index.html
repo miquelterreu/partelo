@@ -909,8 +909,7 @@ ajustar();
 // a la vez que "PÁRTE" y "LO" se unen detrás (la animación del texto está en el CSS)
 document.querySelector('#vistas [data-vista="pack"]').click();
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// empieza separado y se queda así hasta que el texto empieza a unirse (si no, se juntaba al instante)
-partido = partidoObjetivo = sinMovimiento ? 0 : 1;
+if (!sinMovimiento) partido = 1; // empieza separado
 // En cuanto se ha pintado el primer fotograma 3D, empieza todo a la vez
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.add('entrada');   // el texto se une (CSS)
