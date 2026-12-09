@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>El Corte Perfecto · PÁRTELO</title>
+  <meta name="description" content="Juego del stand de PÁRTELO: corta la fruta justo por el medio, en el 50,0 %.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       EL CORTE PERFECTO · tótem digital del stand PÁRTELO
+       1. Colores   2. Pantalla del tótem   3. Botella y láser
+       4. Marcador y resultado   5. Pulsador   6. Animaciones
+       ========================================================= */
+
+    /* 1. COLORES: --sabor cambia en cada turno con la fruta del turno */
+    :root {
+      --negro: #0a0a0a;
+      --blanco: #f4f1e8;
+      --gris: #8a8a8a;
+      --sabor: #e4df2c;
+      --rojo: #ff3b3b;
+      --titulo: "Archivo", system-ui, sans-serif;
+      --texto: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: radial-gradient(ellipse at 50% 30%, #1a1a1a 0%, #050505 70%);
+      color: var(--blanco);
+      font-family: var(--texto);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* 2. PANTALLA DEL TÓTEM: formato vertical 9:16, como una pantalla de pie */
+    .totem {
+      position: relative;
+      height: min(100dvh - 32px, 1100px);
+      aspect-ratio: 9 / 16;
+      max-width: calc(100vw - 32px);
+      background: var(--negro);
+      border: 2px solid #222;
+      border-radius: 28px;
+      box-shadow: 0 0 0 10px #111, 0 30px 80px rgba(0,0,0,.8), 0 0 120px color-mix(in srgb, var(--sabor) 12%, transparent);
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      padding: 4% 6% 5%;
+      overflow: hidden;
+      transition: box-shadow .4s;
+    }
+    .volver {
+      position: fixed; top: 14px; left: 16px; z-index: 5;
+      font: 600 .8rem var(--texto); color: var(--gris); text-decoration: none;
+    }
+    .volver:hover { color: var(--blanco); }
+
+    .cabecera { text-align: center; }
+    .logo { font: 900 clamp(.9rem, 2.4vh, 1.3rem) var(--titulo); letter-spacing: .02em; }
+    .logo span { color: var(--sabor); }
+    h1 {
+      font: 900 clamp(1.4rem, 4.4vh, 3rem)/.95 var(--titulo);
+      text-transform: uppercase;
+      margin-top: 1.2vh;
+    }
+    h1 em { font-style: normal; color: var(--sabor); }
+    .instruccion { color: var(--gris); font-size: clamp(.75rem, 1.7vh, 1rem); margin-top: .8vh; }
+
+    /* 3. FRUTA Y LÁSER */
+    .zona { position: relative; display: grid; place-items: center; min-height: 0; }
+    /* La caja de la fruta va justo de la base (0 %) a la parte de arriba (100 %) de la fruta */
+    .fruta {
+      position: relative;
+      height: 68%;
+      aspect-ratio: 1;
+      max-width: 74%;
+      margin-top: 8%;   /* hueco arriba para el tallo y la hoja */
+    }
+    /* La fruta son 2 piezas iguales: la de arriba enseña solo lo que hay sobre el corte y la de abajo el resto.
+       Mientras se juega coinciden y parece una sola; al cortar se separan y se ve el interior. */
+    .pieza { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2,1.4,.4,1), filter .4s; }
+    .pieza svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .pieza.arriba .piel { clip-path: inset(-40% -50% calc(100% - var(--l, 50%)) -50%); }
+    .pieza.abajo  .piel { clip-path: inset(var(--l, 50%) -50% -40% -50%); }
+    .pieza .interior { opacity: 0; }
+    .cortada .pieza .interior { opacity: 1; }
+    .cortada .pieza.arriba { transform: translate(-5%, -5%) rotate(-12deg); }
+    .cortada .pieza.abajo  { transform: translate(2%, 4%) rotate(3deg); }
+    .perdido .pieza { filter: saturate(.7) brightness(.85); }
+
+    .medida { position: absolute; inset: 0; pointer-events: none; }
+
+    /* Gotas de zumo que salen al cortar */
+    .gota {
+      position: absolute; top: var(--l); left: 50%;
+      width: var(--t); height: var(--t); border-radius: 50%;
+      background: var(--zumo, var(--sabor));
+      animation: gota .8s cubic-bezier(.2,.7,.4,1) forwards;
+      pointer-events: none;
+    }
+    @keyframes gota {
+      from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); opacity: 0; }
+    }
+
+    /* Regla con los porcentajes al lado de la fruta */
+    .regla {
+      position: absolute; top: 0; bottom: 0; left: -24%;
+      width: 18%;
+      font: 700 clamp(.55rem, 1.3vh, .8rem) var(--titulo);
+      color: #555;
+    }
+    .regla span { position: absolute; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
+    .regla span::after { content: ""; width: 10px; height: 1px; background: #444; }
+    .regla .mitad { color: var(--sabor); font-size: 1.15em; }
+    .regla .mitad::after { width: 18px; background: var(--sabor); }
+
+    /* Zona ganadora (48,5 % – 51,5 %) marcada muy suave */
+    .objetivo {
+      position: absolute; left: -8%; right: -8%;
+      top: 48.5%; height: 3%;
+      background: color-mix(in srgb, var(--sabor) 14%, transparent);
+      border-block: 1px dashed color-mix(in srgb, var(--sabor) 55%, transparent);
+    }
+
+    /* El láser: una línea horizontal con brillo */
+    .laser {
+      position: absolute; left: -12%; right: -12%;
+      top: var(--l, 50%);
+      height: 3px;
+      background: var(--rojo);
+      box-shadow: 0 0 6px var(--rojo), 0 0 18px var(--rojo), 0 0 40px rgba(255,59,59,.6);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .laser::before, .laser::after {           /* las dos "cabezas" del láser */
+      content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 12px var(--rojo); transform: translateY(-50%);
+    }
+    .laser::before { left: -5px; }
+    .laser::after { right: -5px; }
+    .cortada .laser { animation: destello .5s ease-out forwards; }
+
+    /* 4. MARCADOR Y RESULTADO */
+    .marcador { text-align: center; }
+    .porcentaje {
+      font: 900 clamp(2.2rem, 7.5vh, 5rem)/1 var(--titulo);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em;
+    }
+    .ganado .porcentaje { color: var(--sabor); text-shadow: 0 0 30px color-mix(in srgb, var(--sabor) 60%, transparent); }
+    .perdido .porcentaje { color: var(--gris); }
+    .mensaje {
+      min-height: 2.4em;
+      font: 800 clamp(.95rem, 2.6vh, 1.6rem)/1.15 var(--titulo);
+      text-transform: uppercase;
+      margin-top: .6vh;
+    }
+    .mensaje small { display: block; font: 400 clamp(.7rem, 1.6vh, .95rem) var(--texto); text-transform: none; color: var(--gris); margin-top: 4px; }
+    .ganado .mensaje { color: var(--sabor); animation: salto .5s cubic-bezier(.2,1.6,.4,1); }
+    .record { font-size: clamp(.65rem, 1.4vh, .85rem); color: #666; margin-top: .4vh; }
+    .record b { color: var(--blanco); font-variant-numeric: tabular-nums; }
+
+    /* 5. PULSADOR: el botón gigante del stand */
+    .pulsador-zona { display: grid; place-items: center; padding-top: 1.4vh; }
+    .pulsador {
+      width: clamp(96px, 13.5vh, 170px); aspect-ratio: 1;
+      border-radius: 50%;
+      border: 0;
+      background: radial-gradient(circle at 35% 30%, #ff7a7a, var(--rojo) 45%, #a50f0f 100%);
+      box-shadow: 0 10px 0 #6b0909, 0 14px 30px rgba(0,0,0,.6), 0 0 40px rgba(255,59,59,.35);
+      color: #fff;
+      font: 900 clamp(1.1rem, 3.2vh, 1.9rem) var(--titulo);
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: transform .06s, box-shadow .06s, filter .2s;
+      touch-action: manipulation;
+    }
+    .pulsador:active, .pulsador.pulsado { transform: translateY(8px); box-shadow: 0 2px 0 #6b0909, 0 4px 12px rgba(0,0,0,.6), 0 0 30px rgba(255,59,59,.3); }
+    .pulsador:disabled { filter: grayscale(.6) brightness(.6); cursor: default; }
+    .pulsador.otra { background: radial-gradient(circle at 35% 30%, #fff, var(--sabor) 50%, color-mix(in srgb, var(--sabor) 50%, #000) 100%); color: var(--negro); box-shadow: 0 10px 0 color-mix(in srgb, var(--sabor) 35%, #000), 0 14px 30px rgba(0,0,0,.6); font-size: clamp(.9rem, 2.4vh, 1.4rem); }
+    .tecla { font-size: .7rem; color: #555; margin-top: 1.2vh; }
+
+    /* Fogonazo de pantalla al cortar */
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .cortada .flash { animation: flash .35s ease-out; }
+
+    /* 6. ANIMACIONES */
+    @keyframes destello { 0% { height: 3px; opacity: 1; } 30% { height: 14px; } 100% { height: 1px; opacity: .25; } }
+    @keyframes flash { 0% { opacity: .35; } 100% { opacity: 0; } }
+    @keyframes salto { from { transform: scale(.6); } to { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .pieza { transition: none; } .gota { display: none; }
+      .cortada .flash, .cortada .laser, .ganado .mensaje { animation: none; }
+    }
+
+    /* En el móvil la pantalla ocupa todo, sin marco */
+    @media (max-width: 600px) {
+      .totem { height: 100dvh; max-width: 100vw; width: 100vw; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; padding: 14% 6% 7%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="volver" href="index.html">← Volver a la web</a>
+
+  <main class="totem" id="totem">
+    <header class="cabecera">
+      <div class="logo">PÁRTE<span>LO</span></div>
+      <h1>El corte<br><em>perfecto</em></h1>
+      <p class="instruccion">Pulsa cuando el láser pase justo por el medio: <b>50,0 %</b></p>
+    </header>
+
+    <div class="zona">
+      <div class="fruta" id="fruta" role="img" aria-label="Fruta para cortar por la mitad">
+        <div class="medida" aria-hidden="true">
+          <div class="regla" id="regla"></div>
+          <div class="objetivo"></div>
+        </div>
+        <!-- Las dos piezas de la fruta se dibujan desde el script (función dibujarFruta) -->
+        <div class="pieza abajo" id="piezaAbajo"></div>
+        <div class="pieza arriba" id="piezaArriba"></div>
+        <div class="medida" id="capaLaser" aria-hidden="true"><div class="laser"></div></div>
+      </div>
+    </div>
+
+    <div class="marcador">
+      <div class="porcentaje" id="porcentaje" aria-live="off">0,0 %</div>
+      <p class="mensaje" id="mensaje" aria-live="polite">Gana si cortas entre el 48,5 % y el 51,5 %</p>
+      <p class="record">Mejor corte de hoy: <b id="record">—</b></p>
+    </div>
+
+    <div class="pulsador-zona">
+      <button class="pulsador" id="pulsador" type="button">¡CORTA!</button>
+      <p class="tecla">o pulsa la barra espaciadora</p>
+    </div>
+
+    <div class="flash" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    /* =========================================================
+       CÓMO FUNCIONA EL JUEGO
+       1. El láser sube y baja sin parar (0 % = base de la fruta, 100 % = parte de arriba).
+       2. Al pulsar se congela y miramos el porcentaje.
+       3. Si está entre 48,5 y 51,5 → gana. Si no, enseñamos lo cerca que estaba.
+       4. Cada turno cambia la fruta (las 4 frutas de los sabores de PÁRTELO).
+       ========================================================= */
+
+    // Ajustes del juego (si queréis hacerlo más fácil o más difícil, se toca aquí)
+    const GANA_MIN = 48.5;
+    const GANA_MAX = 51.5;
+    const VUELTA_MS = 1700;      // lo que tarda el láser en subir y bajar (menos = más difícil)
+
+    const SABORES = [
+      { id: 'limon',   nombre: 'Limón + Flor de saúco', c1: '#e4df2c' },
+      { id: 'naranja', nombre: 'Naranja + Maracuyá',    c1: '#f28c28' },
+      { id: 'pomelo',  nombre: 'Pomelo + Frutos rojos', c1: '#f47c7c' },
+      { id: 'manzana', nombre: 'Manzana verde + Piña',  c1: '#9ccc3c' }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const formato = (p) => p.toFixed(1).replace('.', ',') + ' %';   // 50.3 → "50,3 %"
+    const totem = $('totem'), fruta = $('fruta'), pulsador = $('pulsador');
+    const textoPct = $('porcentaje'), mensaje = $('mensaje'), textoRecord = $('record');
+
+    // Regla con las marcas 0, 10, 20... 100
+    for (let p = 0; p <= 100; p += 10) {
+      const s = document.createElement('span');
+      s.style.top = (100 - p) + '%';
+      s.textContent = p;
+      if (p === 50) s.className = 'mitad';
+      $('regla').appendChild(s);
+    }
+
+    /* ---------- Dibujo de las frutas (SVG hecho a mano, sin imágenes) ----------
+       La caja va de 0 a 200: y = 0 es la parte de arriba de la fruta y y = 200 la base.
+       rx = medio ancho de la fruta; con él calculamos lo ancho que es el corte a cada altura. */
+    const FRUTAS = {
+      limon:   { rx: 80, piel: ['#fff27a', '#ecd924', '#a89410'], blanco: '#fffbe2', pulpa: '#f6ec86', gajo: '#fff8c8', puntas: true },
+      naranja: { rx: 100, piel: ['#ffc070', '#f28c28', '#a9520a'], blanco: '#fff1dc', pulpa: '#f8a43c', gajo: '#ffd59a', hoja: true },
+      pomelo:  { rx: 100, piel: ['#ffd0a0', '#f49a78', '#b8504e'], blanco: '#ffe9e2', pulpa: '#e8476b', gajo: '#ff9db1', hoja: true },
+      manzana: { rx: 96, piel: ['#d8f07a', '#9ccc3c', '#4e7a12'], blanco: '#f7f3cf', pulpa: '#f3ecbc', gajo: null, hoja: true, manzana: true }
+    };
+
+    function cuerpo(f) {
+      if (f.manzana) // forma de manzana: más ancha arriba, con hendidura arriba y abajo
+        return `<path d="M100 22 C 70 -4, 4 6, 4 82 C 4 150, 46 200, 76 198 C 88 197, 92 192, 100 192 C 108 192, 112 197, 124 198 C 154 200, 196 150, 196 82 C 196 6, 130 -4, 100 22 Z" fill="url(#g)"/>`;
+      return `<ellipse cx="100" cy="100" rx="${f.rx}" ry="100" fill="url(#g)"/>`;
+    }
+    function adornos(f) {
+      let a = '';
+      if (f.puntas) a += `<ellipse cx="100" cy="2" rx="13" ry="10" fill="${f.piel[1]}"/><ellipse cx="100" cy="198" rx="11" ry="9" fill="${f.piel[2]}"/>`;
+      if (f.hoja) {
+        const y = f.manzana ? 22 : 4;
+        a += `<path d="M100 ${y} C 98 ${y - 14}, 102 ${y - 24}, 108 ${y - 32}" stroke="#5a3b1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M106 ${y - 22} C 124 ${y - 46}, 158 ${y - 40}, 166 ${y - 30} C 148 ${y - 12}, 120 ${y - 10}, 106 ${y - 22} Z" fill="#3f8a2a"/>
+              <path d="M110 ${y - 22} C 128 ${y - 30}, 148 ${y - 30}, 162 ${y - 30}" stroke="#2c6b1c" stroke-width="1.5" fill="none"/>`;
+      }
+      // poros de la piel de los cítricos
+      if (!f.manzana) for (let k = 0; k < 40; k++) {
+        const ang = k * 2.4, r = Math.sqrt(k / 40) * .85;
+        a += `<circle cx="${100 + Math.cos(ang) * r * f.rx}" cy="${100 + Math.sin(ang) * r * 100}" r="1.6" fill="#000" opacity=".08"/>`;
+      }
+      // brillo
+      a += `<ellipse cx="${100 - f.rx * .38}" cy="58" rx="${f.rx * .16}" ry="26" fill="#fff" opacity=".35" transform="rotate(20 ${100 - f.rx * .38} 58)"/>`;
+      return a;
+    }
+    function piel(f) {
+      return `<svg class="piel" viewBox="0 0 200 200" preserveAspectRatio="none">
+        <defs><radialGradient id="g" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stop-color="${f.piel[0]}"/><stop offset=".55" stop-color="${f.piel[1]}"/><stop offset="1" stop-color="${f.piel[2]}"/>
+        </radialGradient></defs>${cuerpo(f)}${adornos(f)}</svg>`;
+    }
+
+    // El interior que se ve al cortar: una elipse (la cara del corte vista un poco desde arriba)
+    function interior(f, p) {
+      const y = 200 - p * 2;                         // altura del corte dentro de la caja
+      const d = (y - 100) / 100;
+      const mitadAncho = f.rx * Math.sqrt(Math.max(0, 1 - d * d)) * (f.manzana ? 1.02 : 1);
+      if (mitadAncho < 4) return '';
+      const ry = mitadAncho * .26;
+      let c = `<ellipse cx="100" cy="${y}" rx="${mitadAncho}" ry="${ry}" fill="${f.piel[2]}"/>
+               <ellipse cx="100" cy="${y}" rx="${mitadAncho * .95}" ry="${ry * .9}" fill="${f.blanco}"/>
+               <ellipse cx="100" cy="${y}" rx="${mitadAncho * .85}" ry="${ry * .78}" fill="${f.pulpa}"/>`;
+      if (f.gajo) { // gajos de cítrico: líneas desde el centro
+        for (let k = 0; k < 10; k++) {
+          const a = k / 10 * Math.PI * 2;
+          c += `<line x1="100" y1="${y}" x2="${100 + Math.cos(a) * mitadAncho * .85}" y2="${y + Math.sin(a) * ry * .78}" stroke="${f.blanco}" stroke-width="1.4"/>`;
+        }
+        c += `<ellipse cx="100" cy="${y}" rx="${mitadAncho * .09}" ry="${ry * .14}" fill="${f.blanco}"/>`;
+        c += `<ellipse cx="${100 - mitadAncho * .3}" cy="${y - ry * .25}" rx="${mitadAncho * .25}" ry="${ry * .15}" fill="${f.gajo}" opacity=".6"/>`;
+      } else {      // manzana: corazón con pepitas
+        c += `<ellipse cx="100" cy="${y}" rx="${mitadAncho * .3}" ry="${ry * .3}" fill="none" stroke="#d9cf8a" stroke-width="1.5"/>`;
+        if (Math.abs(d) < .6) for (let k = 0; k < 5; k++) {
+          const a = k / 5 * Math.PI * 2;
+          c += `<ellipse cx="${100 + Math.cos(a) * mitadAncho * .16}" cy="${y + Math.sin(a) * ry * .16}" rx="3.2" ry="1.8" fill="#5a3418" transform="rotate(${a * 57.3} ${100 + Math.cos(a) * mitadAncho * .16} ${y + Math.sin(a) * ry * .16})"/>`;
+        }
+      }
+      return `<svg class="interior" viewBox="0 0 200 200" preserveAspectRatio="none">${c}</svg>`;
+    }
+
+    let frutaActual = FRUTAS.limon;
+    function dibujarFruta(id) {
+      frutaActual = FRUTAS[id];
+      $('piezaArriba').innerHTML = piel(frutaActual);
+      $('piezaAbajo').innerHTML = piel(frutaActual);
+    }
+    dibujarFruta('limon');
+
+    // Gotas de zumo saliendo del corte
+    function salpicar() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const capa = $('capaLaser');
+      for (let k = 0; k < 18; k++) {
+        const g = document.createElement('i');
+        g.className = 'gota';
+        const lado = Math.random() < .5 ? -1 : 1;
+        g.style.setProperty('--t', (4 + Math.random() * 9) + 'px');
+        g.style.setProperty('--dx', lado * (60 + Math.random() * 160) + 'px');
+        g.style.setProperty('--dy', (-80 + Math.random() * 120) + 'px');
+        g.style.setProperty('--zumo', frutaActual.pulpa);
+        capa.appendChild(g);
+        setTimeout(() => g.remove(), 900);
+      }
+    }
+
+    let estado = 'jugando';          // 'jugando' o 'resultado'
+    let inicio = performance.now();
+    let turno = 0;
+    // Récord = el corte más cercano al 50 % que se ha hecho en esta pantalla
+    let record = localStorage.getItem('partelo-record');
+    record = record === null ? null : parseFloat(record);
+    pintarRecord();
+
+    // Posición del láser (en %) en un instante: sube y baja en línea recta
+    function porcentajeEn(t) {
+      const fase = ((t - inicio) % VUELTA_MS) / VUELTA_MS;   // 0 → 1
+      return fase < .5 ? fase * 2 * 100 : (1 - fase) * 2 * 100;
+    }
+
+    function colocar(p) {
+      fruta.style.setProperty('--l', (100 - p) + '%');   // en CSS, "top" se mide desde arriba; por eso 100 - p
+      textoPct.textContent = formato(p);
+    }
+
+    function bucle(t) {
+      if (estado === 'jugando') colocar(porcentajeEn(t));
+      requestAnimationFrame(bucle);
+    }
+    requestAnimationFrame(bucle);
+
+    // ---------- Pulsar ----------
+    function pulsar(t) {
+      if (pulsador.disabled) return;
+      if (estado === 'resultado') return nuevoTurno();
+
+      estado = 'resultado';
+      // Redondeamos a 1 decimal, igual que lo que ve el jugador
+      const p = Math.round(porcentajeEn(t) * 10) / 10;
+      colocar(p);
+      const gana = p >= GANA_MIN && p <= GANA_MAX;
+      const dif = Math.abs(p - 50);
+
+      // Dibujamos el interior de la fruta justo a la altura del corte
+      $('piezaAbajo').insertAdjacentHTML('beforeend', interior(frutaActual, p));
+      totem.classList.add('cortada', gana ? 'ganado' : 'perdido');
+      sonidoCorte();
+      salpicar();
+
+      if (gana) {
+        mensaje.innerHTML = (p === 50 ? '¡50,0 % CLAVADO!' : '¡Corte perfecto!') +
+          '<small>Has ganado. Enseña esta pantalla en el stand.</small>';
+        setTimeout(sonidoGana, 180);
+      } else {
+        const lado = p > 50 ? 'Te has pasado' : 'Te has quedado corto';
+        mensaje.innerHTML = (dif < 6 ? '¡Uf, casi!' : 'Fallaste') +
+          `<small>${lado} por ${dif.toFixed(1).replace('.', ',')} puntos. Pásale el turno a tu amigo.</small>`;
+        setTimeout(sonidoPierde, 160);
+      }
+
+      if (record === null || dif < Math.abs(record - 50)) {
+        record = p;
+        localStorage.setItem('partelo-record', p);
+        pintarRecord();
+      }
+
+      // Bloqueamos 1 segundo para que nadie dé dos golpes sin querer
+      pulsador.disabled = true;
+      setTimeout(() => {
+        pulsador.disabled = false;
+        pulsador.classList.add('otra');
+        pulsador.textContent = 'OTRA VEZ';
+      }, 1000);
+    }
+
+    function nuevoTurno() {
+      turno++;
+      const s = SABORES[turno % SABORES.length];
+      dibujarFruta(s.id);
+      document.documentElement.style.setProperty('--sabor', s.c1);
+      totem.classList.remove('cortada', 'ganado', 'perdido');
+      pulsador.classList.remove('otra');
+      pulsador.textContent = '¡CORTA!';
+      mensaje.textContent = s.nombre;
+      // Empieza en un punto al azar para que no se pueda memorizar el ritmo
+      inicio = performance.now() - Math.random() * VUELTA_MS;
+      estado = 'jugando';
+    }
+
+    function pintarRecord() {
+      textoRecord.textContent = record === null ? '—' : formato(record) + (record === 50 ? ' (¡clavado!)' : '');
+    }
+
+    // Usamos pointerdown (no click) para que el corte sea en el momento exacto del dedo
+    pulsador.addEventListener('pointerdown', (e) => { e.preventDefault(); pulsador.classList.add('pulsado'); pulsar(performance.now()); });
+    pulsador.addEventListener('pointerup', () => pulsador.classList.remove('pulsado'));
+    pulsador.addEventListener('pointerleave', () => pulsador.classList.remove('pulsado'));
+    document.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
+        e.preventDefault();
+        pulsador.classList.add('pulsado');
+        pulsar(performance.now());
+      }
+    });
+    document.addEventListener('keyup', () => pulsador.classList.remove('pulsado'));
+
+    // ---------- Sonidos (se crean con el navegador, sin archivos de audio) ----------
+    let audio;
+    function ctx() {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      return audio;
+    }
+    // "Crack": un golpe de ruido muy corto + un golpe grave
+    function sonidoCorte() {
+      const a = ctx(), t = a.currentTime;
+      const largo = a.sampleRate * .25, buf = a.createBuffer(1, largo, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < largo; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 6);
+      const ruido = a.createBufferSource(); ruido.buffer = buf;
+      const filtro = a.createBiquadFilter(); filtro.type = 'highpass'; filtro.frequency.value = 1400;
+      const g = a.createGain(); g.gain.value = .9;
+      ruido.connect(filtro).connect(g).connect(a.destination); ruido.start(t);
+
+      const o = a.createOscillator(), go = a.createGain();
+      o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + .18);
+      go.gain.setValueAtTime(.7, t); go.gain.exponentialRampToValueAtTime(.001, t + .2);
+      o.connect(go).connect(a.destination); o.start(t); o.stop(t + .22);
+    }
+    function nota(f, cuando, dur, tipo = 'triangle', vol = .25) {
+      const a = ctx(), t = a.currentTime + cuando, o = a.createOscillator(), g = a.createGain();
+      o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+    }
+    function sonidoGana() { [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .09, .35)); }
+    function sonidoPierde() { nota(196, 0, .25, 'sawtooth', .12); nota(147, .2, .4, 'sawtooth', .12); }
+  </script>
+</body>
+</html>

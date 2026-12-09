@@ -67,6 +67,13 @@ h2 em { font-style: normal; color: var(--sabor); }
 .menu nav { display: flex; gap: 22px; font-size: .85rem; }
 .menu nav a { text-decoration: none; opacity: .75; transition: opacity .2s; }
 .menu nav a:hover { opacity: 1; }
+/* Botón "Juega": lleva al juego El Corte Perfecto */
+.boton-juego {
+  text-decoration: none; font: 800 .8rem var(--titulo); letter-spacing: .04em; text-transform: uppercase;
+  background: var(--sabor); color: var(--negro); padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  transition: transform .2s;
+}
+.boton-juego:hover { transform: scale(1.06); }
 
 /* 3. PORTADA (HERO) */
 .hero {
