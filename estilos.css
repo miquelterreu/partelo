@@ -85,6 +85,27 @@ h2 em { font-style: normal; color: var(--sabor); }
   color: var(--blanco);
   opacity: .95;
 }
+/* Entrada: "PÁRTE" llega por la izquierda, "LO" por la derecha, y se unen
+   por la línea de corte discontinua, que desaparece al juntarse */
+.titulo-gigante .mitad { display: inline-block; font-weight: inherit; font-style: normal; }
+.titulo-gigante .izq { color: var(--blanco); }
+.titulo-gigante .der { color: var(--sabor); }
+.titulo-gigante .corte {
+  display: inline-block; width: 0; height: .9em; vertical-align: -.08em;
+  border-left: .025em dashed var(--blanco); opacity: 0;
+}
+.js .titulo-gigante .mitad { opacity: 0; }   /* escondido hasta que empieza la entrada */
+.entrada .titulo-gigante .izq { animation: llegaIzq 1.3s cubic-bezier(.2,.9,.25,1.15) both; }
+.entrada .titulo-gigante .der { animation: llegaDer 1.3s cubic-bezier(.2,.9,.25,1.15) both; }
+.entrada .titulo-gigante .corte { animation: corte 1.6s ease both; }
+@keyframes llegaIzq { from { transform: translateX(-60vw); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes llegaDer { from { transform: translateX(60vw); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes corte { 0%, 55% { opacity: .9; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .entrada .titulo-gigante .izq, .entrada .titulo-gigante .der { animation: none; opacity: 1; }
+  .entrada .titulo-gigante .corte { animation: none; opacity: 0; }
+}
+
 #escena { position: absolute; inset: 0; z-index: 2; cursor: grab; }
 #escena:active { cursor: grabbing; }
 #escena canvas { display: block; }

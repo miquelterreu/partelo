@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=15">
+  <link rel="stylesheet" href="estilos.css?v=16">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,9 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=15"></script>
+  <script src="etiquetas.js?v=16"></script>
+  <!-- Entrada: esconde "PÁRTE" y "LO" hasta que el 3D está listo (si algo falla, aparecen a los 4 s) -->
+  <script>document.documentElement.classList.add('js'); setTimeout(() => document.documentElement.classList.add('entrada'), 4000);</script>
 </head>
 <body>
 
@@ -39,12 +41,12 @@
     </nav>
   </header>
 
-  <!-- PORTADA: botellín en 3D -->
+  <!-- PORTADA: pack de 4 en 3D. Al entrar, "PÁRTE" y "LO" llegan cada uno por su lado y se unen -->
   <section class="hero" style="padding:0">
-    <div class="titulo-gigante" aria-hidden="true">PÁRTE<span>LO</span></div>
+    <div class="titulo-gigante" aria-hidden="true"><b class="mitad izq">PÁRTE</b><i class="corte"></i><b class="mitad der">LO</b></div>
 
     <!-- Aquí Three.js mete el lienzo 3D -->
-    <div id="escena" aria-label="Botellín de PÁRTELO en 3D. Arrastra para girarlo."></div>
+    <div id="escena" aria-label="Pack de 4 PÁRTELO en 3D. Arrastra para girarlo."></div>
 
     <!-- Botones de sabor: se crean desde la lista SABORES (más abajo, en el script) -->
 
@@ -773,6 +775,7 @@ botonPartir.addEventListener('click', () => {
   botonPartir.textContent = partidoObjetivo ? '↺ Juntar' : '✂ Pártelo 2+2';
 });
 
+
 /* ---------- 9. GIRAR CON EL RATÓN O EL DEDO ---------- */
 const controles = new OrbitControls(camara, render.domElement);
 controles.enableZoom = false;
@@ -810,6 +813,17 @@ function ajustar() {
 }
 window.addEventListener('resize', ajustar);
 ajustar();
+
+// ENTRADA: la web empieza con el pack de 4 partido en 2+2 y se junta,
+// a la vez que "PÁRTE" y "LO" se unen detrás (la animación del texto está en el CSS)
+document.querySelector('#vistas [data-vista="pack"]').click();
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!sinMovimiento) partido = 1; // empieza separado
+// En cuanto se ha pintado el primer fotograma 3D, empieza todo a la vez
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.documentElement.classList.add('entrada');   // el texto se une (CSS)
+  setTimeout(() => { partidoObjetivo = 0; }, 350);   // y el pack se junta
+}));
 
 const reloj = new THREE.Clock();
 render.setAnimationLoop(() => {
