@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=14">
+  <link rel="stylesheet" href="estilos.css?v=15">
 
   <!-- Three.js: la librería que dibuja el 3D -->
   <script type="importmap">
@@ -22,7 +22,7 @@
   }
   </script>
   <!-- Etiquetas de cada sabor (imágenes) -->
-  <script src="etiquetas.js?v=14"></script>
+  <script src="etiquetas.js?v=15"></script>
 </head>
 <body>
 
@@ -191,10 +191,6 @@
           <span class="precio">4,99 €</span>
           <small>6,65 €/L · para llevar a la previa o a la cena</small>
         </div>
-      </div>
-      <div class="kit">
-        <div><b>Kit Pártelo en Casa</b><br>2 botellas de 750 ml + 2 vasos + 1 abridor. Para regalar.</div>
-        <span class="precio" style="color:inherit;font-size:2rem">14,99 €</span>
       </div>
     </div>
   </section>
@@ -552,7 +548,14 @@ function dibujar750(s, base) {
   c.beginPath(); c.moveTo(0, 14); c.lineTo(1024, 14); c.moveTo(0, 146); c.lineTo(1024, 146); c.stroke(); c.setLineDash([]);
   c.fillStyle = esClaro(s.c1) ? '#111' : '#f4f1e8';
   c.font = '900 52px Archivo'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('PARA COMPARTIR · 750 ML · PARA COMPARTIR · 750 ML', 512, 82);
+  // "PARA COMPARTIR" 3 veces, repartido en la vuelta entera y centrado delante:
+  // así se lee completo de frente y no se corta en la unión de atrás
+  const paso = 1024 / 3;
+  const escala = Math.min(1, (paso - 60) / c.measureText('PARA COMPARTIR').width);
+  for (const x of [512 - paso, 512, 512 + paso]) {
+    c.save(); c.translate(x, 82); c.scale(escala, 1); c.fillText('PARA COMPARTIR', 0, 0); c.restore();
+  }
+  for (const x of [0, 512 - paso / 2, 512 + paso / 2, 1024]) c.fillText('·', x, 82);
   texCollar.needsUpdate = true;
 }
 
@@ -675,8 +678,13 @@ function texturaTrasera(s) {
   const g = c.getContext('2d');
   g.fillStyle = '#121212'; g.fillRect(0, 0, c.width, c.height);
   g.textAlign = 'center'; g.fillStyle = '#f4f1e8';
-  g.font = '900 150px Archivo'; g.fillText('LO BUENO', 700, 380);
-  g.fillStyle = s.c1; g.fillText('SE PARTE', 700, 540);
+  // El tamaño se ajusta para que "SE COMPARTE" quepa en el ancho de la etiqueta
+  let tam = 150;
+  g.font = `900 ${tam}px Archivo`;
+  const ancho = g.measureText('SE COMPARTE').width;
+  if (ancho > 780) { tam = Math.floor(tam * 780 / ancho); g.font = `900 ${tam}px Archivo`; }
+  g.fillText('LO BUENO', 700, 380);
+  g.fillStyle = s.c1; g.fillText('SE COMPARTE', 700, 380 + tam * 1.07);
   g.setLineDash([26, 18]); g.lineWidth = 6; g.strokeStyle = 'rgba(244,241,232,.5)';
   g.beginPath(); g.moveTo(330, 640); g.lineTo(1070, 640); g.stroke();
   g.fillStyle = '#f4f1e8'; g.font = '600 46px Inter';
