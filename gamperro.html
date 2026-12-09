@@ -34,12 +34,13 @@
     .marca-mini { font: 900 1rem var(--titulo); font-stretch: 125%; letter-spacing: -.02em; }
 
     /* Portada */
-    .portada { min-height: 78vh; display: grid; place-items: center; text-align: center; padding: 60px 0; position: relative; overflow: hidden; }
+    .portada { background: #000; min-height: 78vh; display: grid; place-items: center; text-align: center; padding: 60px 0; position: relative; overflow: hidden; }
     .portada small { font: 700 .75rem var(--titulo); letter-spacing: .18em; text-transform: uppercase; color: var(--gris); }
     .logo {
       font: 900 clamp(2.4rem, 12.5vw, 10rem)/.9 var(--titulo); font-stretch: 125%;
       letter-spacing: -.045em; margin: 14px 0 18px;
     }
+    .logo-img { display: block; width: min(820px, 100%); height: auto; margin: 18px auto 22px; }
     .lemas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .lemas span { border: 1.5px solid #333; border-radius: 999px; padding: 6px 14px; font: 700 .8rem var(--titulo); text-transform: uppercase; letter-spacing: .05em; }
     .lemas span:nth-child(1) { border-color: var(--verde); color: var(--verde); }
@@ -82,10 +83,13 @@
     .volver-grande span:first-child { font: 900 clamp(1.8rem, 5vw, 3rem)/1 "Archivo", sans-serif; }
     .volver-grande small { display: block; font: 700 .75rem var(--texto); text-transform: uppercase; letter-spacing: .14em; opacity: .7; margin-bottom: 6px; }
 
+    .mockups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 2rem; }
+    .mockups img { width: 100%; height: auto; border-radius: 18px; display: block; }
+    .mockups figcaption, .nota { color: var(--gris); font-size: .85rem; margin-top: 8px; }
     footer { padding: 40px 0; color: var(--gris); font-size: .8rem; text-align: center; }
 
     @media (max-width: 800px) {
-      .rejilla, .sabores { grid-template-columns: 1fr; }
+      .rejilla, .sabores, .mockups { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -101,7 +105,8 @@
   <div class="portada">
     <div class="contenedor">
       <small>La otra propuesta · Bodegas López Morenas</small>
-      <div class="logo">GAMPERRO</div>
+      <!-- Logotipo real de GAMPERRO (imagen de la marca) -->
+      <img class="logo-img" src="gamperro-logo.jpg" alt="GAMPERRO. No es solo una bebida..." width="960" height="270">
       <div class="lemas"><span>Unleash your taste</span><span>Wine without rules</span><span>The wild side of wine</span></div>
       <p class="aviso">Esta fue nuestra segunda idea. La desarrollamos, la comparamos con PÁRTELO y al final elegimos PÁRTELO. Aquí la tienes resumida.</p>
     </div>
@@ -157,10 +162,24 @@
     </div>
   </section>
 
+  <!-- MOCKUP Y PACKAGING -->
+  <section>
+    <div class="contenedor">
+      <span class="etiqueta">03 · Mockup y packaging</span>
+      <h2>Mora, romero y<br><em>pimienta negra</em></h2>
+      <p class="intro">Botella de vidrio transparente para que se vea el color de la bebida y una faja negra mate con el logotipo en blanco y los tres ingredientes debajo.</p>
+      <div class="mockups">
+        <figure><img src="gamperro-botella.jpg" alt="Botella de GAMPERRO mora, romero y pimienta negra flotando sobre fondo oscuro" loading="lazy" width="864" height="1152"><figcaption>La botella con su faja negra.</figcaption></figure>
+        <figure><img src="gamperro-servir.jpg" alt="Mano tatuada sirviendo GAMPERRO en un vaso con hielo, entre moras, romero y pimienta" loading="lazy" width="864" height="1152"><figcaption>Servido con hielo, con sus ingredientes.</figcaption></figure>
+      </div>
+      <p class="nota">Recreaciones generadas con IA.</p>
+    </div>
+  </section>
+
   <!-- SABORES -->
   <section>
     <div class="contenedor">
-      <span class="etiqueta">03 · Sabores de salida</span>
+      <span class="etiqueta">04 · Sabores de salida</span>
       <h2>Sabores<br><em>fuera de lo común</em></h2>
       <div class="sabores">
         <div class="sabor" style="--c: var(--verde)">
@@ -185,7 +204,7 @@
   <!-- COMUNICACIÓN -->
   <section>
     <div class="contenedor">
-      <span class="etiqueta">04 · Comunicación</span>
+      <span class="etiqueta">05 · Comunicación</span>
       <h2>Ideas de <em>acción</em></h2>
       <div class="rejilla">
         <div class="caja"><b>Campaña teaser</b><p>Piezas misteriosas que enseñan ingredientes y combinaciones sin revelar todavía el producto.</p></div>

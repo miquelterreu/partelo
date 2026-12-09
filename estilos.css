@@ -365,3 +365,16 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
 .foto-stand { margin-top: 2rem; }
 .foto-stand img { width: 100%; height: auto; border-radius: 22px; }
 .foto-stand figcaption { margin-top: 10px; color: var(--gris); font-size: .85rem; }
+
+/* Fotos de la acción: el stand (ancha) y el vaso (alta), una al lado de la otra */
+.fotos-accion { display: grid; grid-template-columns: 2.1fr 1fr; gap: 16px; align-items: start; margin-top: 2rem; }
+.fotos-accion .foto-stand { margin-top: 0; }
+.foto-vaso img { aspect-ratio: 2 / 3; object-fit: cover; }
+.fotos-accion + .nota-ia { margin-top: 8px; }
+@media (max-width: 700px) { .fotos-accion { grid-template-columns: 1fr; } }
+
+/* ¿Por qué elegir PÁRTELO? (las 3 razones para la bodega) */
+.porque { margin-top: 3.5rem; }
+.porque-titulo { font: 900 clamp(1.8rem, 5vw, 3rem)/1 var(--titulo); text-transform: uppercase; }
+.porque-titulo span { color: var(--sabor); }
+.porque-intro { color: #bdbab0; margin: .6rem 0 1.4rem; }
