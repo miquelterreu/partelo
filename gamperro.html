@@ -88,7 +88,11 @@
     .mockups figcaption, .nota { color: var(--gris); font-size: .85rem; margin-top: 8px; }
     footer { padding: 40px 0; color: var(--gris); font-size: .8rem; text-align: center; }
 
+    .ambiente { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 2rem; }
+    .ambiente img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; display: block; }
+
     @media (max-width: 800px) {
+      .ambiente { grid-template-columns: 1fr 1fr; }
       .rejilla, .sabores, .mockups { grid-template-columns: 1fr; }
     }
   </style>
@@ -108,9 +112,21 @@
       <!-- Logotipo real de GAMPERRO (imagen de la marca) -->
       <img class="logo-img" src="gamperro-logo.jpg" alt="GAMPERRO. No es solo una bebida..." width="960" height="270">
       <div class="lemas"><span>Desata tu gusto</span><span>Vino sin reglas</span><span>El lado salvaje del vino</span></div>
-      <p class="aviso">Esta fue nuestra segunda idea. La desarrollamos, la comparamos con PÁRTELO y al final elegimos PÁRTELO. Aquí la tienes resumida.</p>
     </div>
   </div>
+
+  <!-- AMBIENTE: fotos de la marca -->
+  <section>
+    <div class="contenedor">
+      <h2>Una personalidad<br>difícil de <em>domesticar</em></h2>
+      <div class="ambiente">
+        <img src="gamperro-ambiente-1-surf.jpg" alt="Dos surfistas bebiendo GAMPERRO junto a sus tablas" loading="lazy" width="733" height="1100">
+        <img src="gamperro-ambiente-2-super.jpg" alt="Chico caminando por el pasillo de un súper con una botella de GAMPERRO" loading="lazy" width="733" height="1100">
+        <img src="gamperro-ambiente-3-ascensor.jpg" alt="Chica bebiendo GAMPERRO dentro de un ascensor con grafitis" loading="lazy" width="1046" height="1100">
+        <img src="gamperro-ambiente-4-nieve.jpg" alt="Botella de GAMPERRO de mora, romero y pimienta negra sobre la nieve" loading="lazy" width="733" height="1100">
+      </div>
+    </div>
+  </section>
 
   <!-- 1. CONCEPTO -->
   <section>

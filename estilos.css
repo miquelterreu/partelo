@@ -389,3 +389,6 @@ button.sabor .sabor-pie span:last-child { color: var(--blanco); }
 /* 00 · Oportunidad: solo dos tendencias, en dos columnas */
 .claves.claves-dos { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .claves.claves-dos { grid-template-columns: 1fr; } }
+
+.subtitulo em { font-style: normal; color: var(--sabor); }
+#oportunidad .sabores { margin-top: .5rem; }
